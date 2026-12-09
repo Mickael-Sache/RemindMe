@@ -2,7 +2,13 @@
 
 > **Statut** : 13a implémentée et revue (verdict OK, points mineurs traités par une passe unique,
 > cf. § 12). **Révision R1** (§ 6.5, § 6.6, § 6.8, § 10) et sous-étape **13d** : **validées par
-> l'humain** (décisions D12 à D18, § 11 série 3). 13b, 13c et 13d prêtes pour l'implémentation.
+> l'humain** (décisions D12 à D18, § 11 série 3). **13b implémentée et revue** : écarts validés par
+> l'humain (D19, § 12.3), une correction demandée par le reviewer reste à appliquer par
+> l'implementer (§ 12.4). **Ajout à 13c** : animation du bouton de bascule de thème (D20,
+> tâche 11 bis, § 6.9) — **validée par l'humain**, animation au chargement de l'application
+> incluse (D21). **Ajout à 13c** : espacement entre la liste « Mes catégories » et le bouton
+> « Nouvelle catégorie » dans Paramètres (D22, tâche 9 ter, § 6.10) — **décision actée, validée
+> par l'humain**. **Aucune question ouverte avant 13c.** 13c et 13d prêtes pour l'implémentation.
 > Plan rédigé par `angular-planner`.
 > Base : Angular 22.0, Material 22.0 (M3), app zoneless, OnPush par défaut,
 > `@angular/animations` **non installé**. Branche : `feature/etape-13`.
@@ -14,27 +20,30 @@
 
 Ajouter des animations discrètes mais **perceptibles** (entrée échelonnée des cards de catégorie,
 validation « marquer comme fait », transition entre les pages, ouverture des modales de formulaire,
-fondu de l'avatar du header, réorganisation des catégories du dashboard) et une préférence
-d'accessibilité **« Réduire les animations »** dans Paramètres. Le réglage système
-`prefers-reduced-motion: reduce` reste prioritaire : il force la réduction et l'interface l'indique.
-Tout est en CSS natif, `animate.leave` natif d'Angular et View Transitions API via le router.
+fondu de l'avatar du header, bascule de l'icône de thème, réorganisation des catégories du
+dashboard) et une préférence d'accessibilité **« Réduire les animations »** dans Paramètres. Le
+réglage système `prefers-reduced-motion: reduce` reste prioritaire : il force la réduction et
+l'interface l'indique. Tout est en CSS natif, `animate.leave` natif d'Angular et View Transitions
+API via le router.
 
 ---
 
 ## 2. Découpage en sous-étapes
 
-Découpage validé par l'humain (D8), complété par 13d (D14) :
+Découpage validé par l'humain (D8), complété par 13d (D14), par la bascule de thème (D20) et par
+l'espacement de la section « Mes catégories » (D22) :
 
 | Sous-étape | Contenu | Fichiers (hors specs) | État |
 | --- | --- | --- | --- |
 | **13a — Socle motion & préférence d'accessibilité** | `_motion.scss` (tokens, keyframes, garde-fou), `MotionService`, champ `User.reduceMotion`, validateur, toggle dans Préférences, `MATERIAL_ANIMATIONS` | 9 | Implémentée, revue OK, passe mineure (§ 12) |
-| **13b — Transitions globales** | Route (tâche 6), modales de formulaire 250 ms (tâche 7), avatar du header (tâche 8) | 8 | Validée (D12), à implémenter |
-| **13c — Micro-interactions des cards** | Stagger des catégories (tâche 9), espacement sous le titre des cards (tâche 9 bis, D18), « marquer comme fait » (tâche 10), entrée backlog calendrier (tâche 11) | 5 + backlog | Validée (D12, D13, D18), à implémenter |
+| **13b — Transitions globales** | Route (tâche 6), modales de formulaire 250 ms (tâche 7), avatar du header (tâche 8) | 8 | Implémentée, revue ; écarts validés (D19, § 12.3) ; correction reviewer à appliquer (§ 12.4) |
+| **13c — Micro-interactions des cards et du header** | Stagger des catégories (tâche 9), espacement sous le titre des cards (tâche 9 bis, D18), **espacement liste → bouton « Nouvelle catégorie » dans Paramètres (tâche 9 ter, D22)**, « marquer comme fait » (tâche 10), entrée backlog calendrier (tâche 11), **bascule de l'icône de thème du header (tâche 11 bis, D20)** | 8 + backlog | Validée (D12, D13, D18, D20, D21, D22), à implémenter |
 | **13d — Réorganisation des catégories** | Mode « Réorganiser » de `CategorySidebar` : apparition des contrôles, échange de position, changement d'état actif / estompé, `aria-label` des boutons ↑ / ↓ (tâches 12 à 15) | 4 | Validée (D14 à D16), à implémenter |
 
 Chaque sous-étape fait un cycle implementer → test-writer → reviewer, passe la définition de
 « terminé » et fait l'objet de son propre commit. 13b, 13c et 13d dépendent de 13a ; 13d est
-indépendante de 13b / 13c.
+indépendante de 13b / 13c. La tâche 11 bis (13c) touche `header.*`, déjà modifiés en 13b : elle
+s'appuie sur l'état **commité** de 13b (correction § 12.4 incluse).
 
 **13d séparée (D14)** : demande nouvelle, non couverte par D1–D11 ; composant différent
 (`CategorySidebar`, aucune spec existante → à créer) ; introduit le seul `animate.leave` de l'étape
@@ -50,11 +59,13 @@ et un état de composant supplémentaire.
 | `src/styles.scss` / `src/styles/` | `_motion.scss` créé en 13a (tokens, keyframes, bloc gaté vide) | Aucun `includePaths` dans `angular.json` → **toutes** les règles d'animation sont globales dans `_motion.scss` (classes `rm-*`), les composants ne font qu'appliquer les classes |
 | `User` / `backup-validator` / `MotionService` | Faits en 13a | — |
 | `MainLayout` | `<main class="layout-content">` contient le `router-outlet` ; `flex: 1`, `overflow-y: auto` → **taille identique sur toutes les pages** | Cible idéale d'un `view-transition-name` (pas de morphing de taille du groupe) ; règle posée depuis `_motion.scss`, aucun fichier de `MainLayout` modifié |
-| Material 22 | Dialog : `transform: scale(0.8)` → `.mdc-dialog--open … { transform: none }`, durée inline `--mat-dialog-transition-duration` = `enterAnimationDuration` (150 ms par défaut) | Modales de formulaire à 250 ms via la config d'ouverture |
+| Material 22 | Dialog : `transform: scale(0.8)` → `.mdc-dialog--open … { transform: none }`, durée inline `--mat-dialog-transition-duration` = `enterAnimationDuration` à l'ouverture (150 ms par défaut), `exitAnimationDuration` à la fermeture (75 ms par défaut) ; la modale est retirée du DOM à la fin de la durée de sortie | Modales de formulaire à 250 ms via la config d'ouverture ; **ne pas** surcharger la durée de transition en CSS (§ 12.4) |
 | Modales de formulaire | 7 appels : `dashboard.ts` (4), `calendar.ts` (1), `categories-section.ts` (2), tous `{ data, width: '480px' }` | Ajouter `...FORM_DIALOG_ANIMATION` à chaque appel |
 | `ActivityGrid` | `@for (category …; track category.id)` sur `mat-card.category-card` ; `mat-card-header` sans surcharge : padding Material `16px 16px 0` puis `mat-card-content` à `padding-top: 0` → **la première `app-activity-card` touche le titre** (« Voiture 1 ») | Classe d'entrée + `[style.--stagger-index]` ; espacement sous le titre (D18, § 6.6) |
+| `CategoriesSection` (Paramètres > « Mes catégories ») | `mat-card-content` contient soit `<p class="empty">` (`margin: 1rem 0`), soit un `<mat-list>` sans surcharge (padding MDC `8px 0`) ; `mat-card-actions` surchargé à `padding: 0 1rem 1rem` → **aucun padding haut**. Seuls ~8 px (padding bas de la liste) séparent la dernière catégorie (ex. « Admin ») du bouton « Nouvelle catégorie », contre 16 px dans le cas « liste vide ». Aucune media query dans `features/settings` | Marge basse sur `mat-list` uniquement (D22, § 6.10) : le cas vide n'est pas touché |
 | `ActivityCard` (shared) | `@Input() activity` ; objet remplacé immuablement par `markAsDone` / `undoMarkAsDone`. Le dashboard ne trie pas les activités (`filter` seulement) → la card **n'est pas déplacée** dans le DOM après « Fait ». `:host { margin-bottom: 0.5rem }` entre deux activités | Détection dans `ngOnChanges` ; l'animation n'est pas interrompue par un déplacement |
-| `Header` | `@switch (avatarKind())` : `img` / emoji / `mat-icon account_circle`. Changement image → image ou emoji → emoji : **même nœud réutilisé**, seul `src` / le texte change → aucune animation possible sans recréation | `@for` à un élément tracké par la valeur de l'avatar (§ 6.5) |
+| `Header` — avatar | `@switch (avatarKind())` : `img` / emoji / `mat-icon account_circle`. Changement image → image ou emoji → emoji : **même nœud réutilisé**, seul `src` / le texte change → aucune animation possible sans recréation | `@for` à un élément tracké par la valeur de l'avatar (§ 6.5) — fait en 13b |
+| `Header` — bascule de thème | Bouton `mat-icon-button` (`(click)="onToggleTheme()"`, `aria-label` dynamique « Passer en thème sombre » / « Passer en thème clair ») ; `<mat-icon>` unique dont **seul le texte** change (`dark_mode` ↔ `light_mode`) → même nœud, **aucune animation** aujourd'hui. `ThemeService.toggleTheme()` applique le thème (signal `currentTheme` + classe) **immédiatement**, puis persiste dans le profil | Même technique que l'avatar : `@for` à un élément tracké par le nom de l'icône + classe statique (§ 6.9). Changement d'icône synchrone au clic → animation immédiate, indépendante de l'écriture Dexie |
 | `CategorySidebar` (`features/dashboard/components/category-sidebar/`) | `@for (category of categories; track category.id)` sur `.chip-row` ; en mode réorganisation (`isDragMode`), `@if` insère `.chip-controls` (↑ / ↓, **sans `aria-label`**) devant chaque chip ; `moveCategoryUp/Down` échange deux voisins et fait `categoryService.categories.set(...)` **avant** `await reorder()` (mise à jour optimiste) ; classes `chip--active` (fond) et `chip--empty` (opacité 0.4) | 13d (§ 6.8) ; `aria-label` ajoutés en 13d (D16) ; focus et écart d'architecture au backlog (D16, D17) |
 | `DayActivitiesPanel` (calendrier) | Après « Fait », l'activité sort de la liste du jour | Hors périmètre, backlog (D3) |
 | `test-setup.ts` | `window.matchMedia` mocké (`matches: false`) | Specs : redéfinir le mock pour simuler le réglage système |
@@ -62,7 +73,10 @@ et un état de composant supplémentaire.
 **Échelle d'espacement** : le projet n'a pas de tokens d'espacement (`--space-*`) ; les `.scss`
 utilisent une échelle en `rem` récurrente : 0.25 / 0.4 / 0.5 / **0.75** / 1 / 1.5 rem. L'écart
 titre → contenu vaut déjà **0.75rem** ailleurs (`category-sidebar.scss` : `.sidebar-header`
-`margin-bottom: 0.75rem` ; `day-activities-panel.scss` : `margin-bottom: 0.75rem`).
+`margin-bottom: 0.75rem` ; `day-activities-panel.scss` : `margin-bottom: 0.75rem`). Dans la page
+Paramètres, l'écart de référence entre blocs d'une section est **1rem** (`padding-top: 1rem` du
+contenu de `data-section`, `preferences-section`, `profile-section` ; `.empty` de
+`categories-section` à `margin: 1rem 0` ; padding latéral / bas de `mat-card-actions` à 1rem).
 
 ---
 
@@ -73,11 +87,11 @@ titre → contenu vaut déjà **0.75rem** ailleurs (`category-sidebar.scss` : `.
 | État « animations réduites » | `MotionService` : `reducedMotion = système OU utilisateur`, classe `reduce-motion` sur `<html>` | Une seule source pour CSS, router et Material |
 | Persistance de la préférence | Champ `reduceMotion` du profil + cache `localStorage` pour le boot | Suit l'export/import (D9) |
 | Gating CSS | Toutes les règles d'animation sous `@media (prefers-reduced-motion: no-preference) { html:not(.reduce-motion) { … } }` | Sous réduction, les règles n'existent pas → aucun état intermédiaire invisible |
-| Animation à l'insertion d'un élément (cards, avatar) — D12 | **Classe CSS statique** portant une `animation` (`class="… rm-card-enter"`), et non plus `animate.enter` | Une animation CSS démarre à chaque insertion de l'élément dans le DOM, sans dépendre d'Angular : comportement garanti, identique au premier rendu et aux ré-insertions. `animate.enter` n'apporte ici que le retrait de la classe après coup, inutile |
+| Animation à l'insertion d'un élément (cards, avatar, icône de thème) — D12 | **Classe CSS statique** portant une `animation` (`class="… rm-card-enter"`), et non plus `animate.enter` | Une animation CSS démarre à chaque insertion de l'élément dans le DOM, sans dépendre d'Angular : comportement garanti, identique au premier rendu et aux ré-insertions. `animate.enter` n'apporte ici que le retrait de la classe après coup, inutile |
 | Changement d'état sans insertion (marquer comme fait, échange de position) | Classe pilotée par un signal + `@keyframes` | Pas d'insertion DOM |
 | Sortie d'un élément (contrôles du mode réorganisation, 13d) | `animate.leave` natif Angular 22 | Seul cas où il faut **retarder** le retrait du DOM ; sous réduction, aucune animation calculée → retrait immédiat |
 | Transition de route — D12 | `withViewTransitions` + `view-transition-name: rm-page` sur `.layout-content`, racine figée | Le fondu enchaîné par défaut du navigateur sur `root` est peu perceptible (cf. § 6.5) |
-| Modales Material | `enterAnimationDuration: '250ms'` + surcharge CSS de l'état initial | Respect M3 (D4) |
+| Modales Material | `enterAnimationDuration: '250ms'` + surcharge CSS de l'état initial (transform seulement, pas de la durée) | Respect M3 (D4) ; durées pilotées par Material (§ 12.4) |
 | Animations Material | `MATERIAL_ANIMATIONS.animationsDisabled` lit `reducedMotion()` | D10 (fait en 13a) |
 | Échange de position (13d) — D15 | Glissement en CSS (« FLIP simplifié », `translateY(±100%)`) | Simple et testable ; passage à un FLIP mesuré en JS seulement si le rendu le justifie |
 
@@ -101,39 +115,50 @@ test live). Les durées et amplitudes ci-dessous ont été relevées en conséqu
 **Specs** : `motion.service.spec.ts` (créée), `backup-validator.spec.ts`, `storage.service.spec.ts`,
 `preferences-section.spec.ts`.
 
-### 13b — Transitions globales
+### 13b — Transitions globales (implémentée ; correction § 12.4 en attente)
 
-**À créer**
+**Créé**
 
 - `src/app/shared/animations/form-dialog-animation.ts` — constante `FORM_DIALOG_ANIMATION` (D11).
 
-**À modifier**
+**Modifiés**
 
 - `src/app/app.config.ts` — `withViewTransitions(...)`.
-- `src/styles/_motion.scss` — keyframes `rm-fade-out`, `rm-avatar-in` ; règles view transitions,
-  modales, avatar.
+- `src/styles/_motion.scss` — keyframes `rm-fade-out`, `rm-page-in`, `rm-avatar-in` ; règles view
+  transitions, modales, avatar. **Correction § 12.4** : retrait de la surcharge
+  `transition-duration` sur `.mat-mdc-dialog-inner-container` et correction du commentaire des
+  modales.
 - `src/app/features/dashboard/dashboard.ts` — 4 appels `dialog.open`.
 - `src/app/features/calendar/calendar.ts` — 1 appel.
 - `src/app/features/settings/components/categories-section/categories-section.ts` — 2 appels.
 - `src/app/layout/header/header.ts` — `avatarKeys`.
 - `src/app/layout/header/header.html` — `@for` à un élément + classe `rm-avatar-enter`.
 
-**Specs** : `header.spec.ts` ; specs dashboard / calendar / categories-section à garder vertes.
+**Specs** : `header.spec.ts`, `src/app/app.config.spec.ts` (créée) ; specs dashboard / calendar /
+categories-section.
 
-### 13c — Micro-interactions des cards
+### 13c — Micro-interactions des cards et du header
 
 **À modifier**
 
-- `src/styles/_motion.scss` — keyframe `rm-card-complete` ; règles stagger et validation.
+- `src/styles/_motion.scss` — keyframes `rm-card-complete`, `rm-theme-icon-in` ; règles stagger,
+  validation et icône de thème ; suppression de `rm-card-pulse`.
 - `src/app/features/dashboard/components/activity-grid/activity-grid.html`
 - `src/app/features/dashboard/components/activity-grid/activity-grid.scss` — espacement sous le
   titre de la card de catégorie (D18, § 6.6).
+- `src/app/features/settings/components/categories-section/categories-section.scss` — marge basse
+  de la liste des catégories, avant le bouton « Nouvelle catégorie » (D22, tâche 9 ter, § 6.10).
+  `categories-section.html` **non modifié**.
 - `src/app/shared/components/activity-card/activity-card.ts`
 - `src/app/shared/components/activity-card/activity-card.html`
+- `src/app/layout/header/header.ts` — `themeIconKeys` (tâche 11 bis, § 6.9).
+- `src/app/layout/header/header.html` — `@for` à un élément sur l'icône de thème + classe
+  `rm-theme-icon-enter` (tâche 11 bis).
 - `docs/backlog.md` — entrée « animation de validation au calendrier » (§ 6.7).
 
 **Specs** : `activity-grid.spec.ts`, `src/app/shared/components/activity-card/activity-card.spec.ts`
-(**à créer**).
+(**à créer**), `src/app/layout/header/header.spec.ts` (bloc « bascule de thème » complété).
+`categories-section.spec.ts` : aucun ajout (tâche 9 ter purement visuelle), doit rester vert.
 
 ### 13d — Réorganisation des catégories
 
@@ -176,6 +201,7 @@ Ajouts R1 (à poser dans la sous-étape qui les utilise) :
 @keyframes rm-fade-out { to { opacity: 0; } }                                  // 13b
 @keyframes rm-page-in  { from { opacity: 0; transform: translateY(16px); } }   // 13b
 @keyframes rm-avatar-in { from { opacity: 0; transform: scale(0.5); } }        // 13b
+@keyframes rm-theme-icon-in { from { opacity: 0; transform: rotate(-180deg) scale(0.4); } } // 13c (D20)
 ```
 
 Préfixe `rm-` : noms globaux stables (pas de renommage par l'encapsulation émulée).
@@ -189,7 +215,7 @@ l'implémentation : § 12.
 Rappel `MotionService` : `systemReducedMotion`, `userReducedMotion`, `reducedMotion` (signaux
 lecture seule), `setUserReducedMotion(enabled: boolean): Promise<void>`.
 
-### 6.5 Transitions globales (13b) — révisé R1, validé (D12)
+### 6.5 Transitions globales (13b) — révisé R1, validé (D12), écarts D19
 
 #### Route
 
@@ -250,7 +276,7 @@ provideRouter(
 
 #### Modales de formulaire
 
-Inchangé : `src/app/shared/animations/form-dialog-animation.ts`
+`src/app/shared/animations/form-dialog-animation.ts` (inchangé) :
 
 ```ts
 /**
@@ -265,18 +291,37 @@ export const FORM_DIALOG_ANIMATION: Pick<MatDialogConfig, 'enterAnimationDuratio
 ```
 
 Les 7 appels deviennent `{ data: …, width: '480px', ...FORM_DIALOG_ANIMATION }`.
-`_motion.scss` (bloc gaté) :
+
+`_motion.scss` (bloc gaté) — **version de référence après D19 et la correction § 12.4** :
 
 ```scss
-.mat-mdc-dialog-container:has(app-activity-dialog, app-category-dialog) .mat-mdc-dialog-surface {
-  transform: translateY(24px) scale(0.96);
-  transition-timing-function: var(--motion-easing-emphasized-decelerate);
-}
-.mat-mdc-dialog-container.mdc-dialog--open:has(app-activity-dialog, app-category-dialog)
+// Modales de formulaire : montée + zoom à l'ouverture (250 ms via enterAnimationDuration) ;
+// sortie laissée au défaut Material (fondu de 75 ms, exitAnimationDuration).
+.mat-mdc-dialog-container:has(app-activity-dialog, app-category-dialog) {
   .mat-mdc-dialog-surface {
-  transform: none; // obligatoire : la règle précédente est plus spécifique que celle de Material
+    transform: translateY(32px) scale(0.92); // D19 : plus marqué que le scale(0.8) / 150 ms de Material
+    transition-timing-function: var(--motion-easing-emphasized-decelerate);
+  }
+
+  // Plus spécifique que la règle précédente : indispensable pour l'état ouvert / fermeture.
+  &.mdc-dialog--open .mat-mdc-dialog-surface,
+  &.mdc-dialog--closing .mat-mdc-dialog-surface {
+    transform: none;
+  }
 }
 ```
+
+- **État initial** `translateY(32px) scale(0.92)` (D19, écart (a) § 12.3) au lieu de
+  `translateY(24px) scale(0.96)` initialement prévu : jugé conforme à l'ouverture par l'humain.
+- **Règle `.mdc-dialog--closing`** (D19, écart (b)) : à la fermeture, Material retire
+  `mdc-dialog--open` et pose `mdc-dialog--closing` ; sans cette règle, la surface repartirait vers
+  l'état initial (descente + rétrécissement) pendant le fondu. Elle reste à sa place : sortie par
+  fondu seul, comme le comportement Material.
+- **Aucune surcharge de durée** (`transition-duration`) : Material pose déjà
+  `--mat-dialog-transition-duration` = `enterAnimationDuration` (250 ms) à l'ouverture et
+  `exitAnimationDuration` (75 ms) à la fermeture, et retire la modale du DOM au bout de la durée de
+  sortie. Une durée CSS plus longue que 75 ms à la fermeture coupe le fondu en cours → disparition
+  brutale (§ 12.4).
 
 `ConfirmDialog` garde l'animation Material par défaut.
 
@@ -572,6 +617,139 @@ Le maintien du focus sur le bouton cliqué après déplacement (et l'annonce év
 
 **Accessibilité** : animations décoratives ; l'ordre est porté par le DOM.
 
+### 6.9 Bascule de l'icône de thème du header (13c, tâche 11 bis) — validé (D20, D21)
+
+Composant : `Header` (`src/app/layout/header/`), bouton « Toggle Dark/Light » à droite de
+l'avatar. `ThemeService` n'est **pas** modifié : `currentTheme` (signal) change de façon synchrone
+au clic (`applyTheme` avant l'écriture Dexie), l'animation part donc immédiatement, même si la
+persistance échoue (le thème reste appliqué, snackbar d'erreur existante).
+
+**Mécanisme** — identique à l'avatar (§ 6.5) : aujourd'hui seul le texte du `<mat-icon>` change
+(`dark_mode` ↔ `light_mode`), le nœud est réutilisé → aucune animation possible. Une liste à un
+élément trackée par le nom de l'icône recrée le `<mat-icon>` à chaque bascule ; une classe
+**statique** `rm-theme-icon-enter` porte l'animation, qui démarre à l'insertion du nœud.
+
+`header.ts` :
+
+```ts
+/**
+ * Liste à un élément trackée par le nom de l'icône de thème : chaque bascule recrée le
+ * <mat-icon> et rejoue l'animation d'entrée (rotation + zoom + fondu).
+ */
+readonly themeIconKeys = computed(() => [
+  this.themeService.currentTheme() === 'light' ? 'dark_mode' : 'light_mode',
+]);
+```
+
+`header.html` (le `<button>` et son `[attr.aria-label]` sont **inchangés**) :
+
+```html
+<button mat-icon-button (click)="onToggleTheme()" [attr.aria-label]="…inchangé…">
+  @for (icon of themeIconKeys(); track icon) {
+    <mat-icon class="rm-theme-icon-enter">{{ icon }}</mat-icon>
+  }
+</button>
+```
+
+`_motion.scss` (keyframe hors bloc, règle dans le bloc gaté) :
+
+```scss
+@keyframes rm-theme-icon-in { from { opacity: 0; transform: rotate(-180deg) scale(0.4); } }
+
+.rm-theme-icon-enter {
+  animation: rm-theme-icon-in var(--motion-duration-emphasized)
+    var(--motion-easing-emphasized-decelerate) both;
+}
+```
+
+- **Visibilité** : icône de 24 px ; un fondu seul passerait inaperçu (même constat que l'avatar).
+  Demi-tour (−180°) + zoom 0.4 → 1 + fondu sur 500 ms : la lune / le soleil « tourne » en
+  apparaissant, nettement perceptible à vitesse normale, sans dépasser 600 ms ni clignoter.
+  Sens antihoraire (−180°) : lecture « on fait tourner le cycle jour / nuit » ; l'implementer peut
+  ajuster l'amplitude (−90° à −180°) si le rendu est jugé trop appuyé, sans changer la durée.
+- **Échange** : l'ancienne icône disparaît instantanément (nœud détruit) et la nouvelle entre en
+  tournant depuis l'opacité 0 → pas de chevauchement ni de saut de mise en page. Un croisement
+  (sortie animée de l'ancienne via `animate.leave`) est **écarté** : il imposerait de superposer
+  deux icônes dans le bouton (positionnement absolu) pour un gain visuel faible.
+- **Simultanéité avec le changement de couleurs** : la transition de couleur existante du `body`
+  (changement de thème) joue en même temps ; elle n'est pas modifiée. La couleur de l'icône suit
+  le thème : vérifier en clair **et** en sombre que l'icône reste contrastée pendant toute
+  l'animation (WCAG AA en fin d'animation ; pendant l'animation, opacité < 1 transitoire,
+  décoratif).
+- **Réduction des animations** : la règle `.rm-theme-icon-enter` est dans le bloc
+  `@media (prefers-reduced-motion: no-preference) { html:not(.reduce-motion) { … } }` → sous
+  réglage système **ou** préférence, aucune animation : l'icône change instantanément (le nœud est
+  toujours recréé, sans effet visible). Aucune logique TS liée à `MotionService` n'est nécessaire.
+- **`transform` sur le `<mat-icon>` interne** : zone de clic, focus visible et ripple sont portés
+  par le bouton → inchangés. `mat-icon` est `inline-block` : la rotation se fait autour de son
+  centre (`transform-origin` par défaut), aucune règle supplémentaire.
+- **Accessibilité** : `aria-label` du bouton **inchangé** (déjà dynamique : « Passer en thème
+  sombre » / « Passer en thème clair ») ; `mat-icon` reste `aria-hidden="true"` (défaut Material),
+  pas d'attribut à ajouter. Le focus reste sur le bouton (seul l'enfant est recréé).
+- **Premier rendu (D21)** : comme pour l'avatar, l'icône joue son animation à la première insertion
+  (chargement de l'app, fin de la transition de route exclue puisque le header est hors
+  `rm-page`). **Accepté par l'humain** : aucune logique « premier rendu passé » (pas
+  d'`afterNextRender`, pas de classe conditionnelle) ; la classe reste statique.
+- `ThemeService.applyTheme` appelé ailleurs (chargement du profil, import d'une sauvegarde avec un
+  autre thème) : l'icône change réellement → l'animation joue, ce qui est cohérent (rien de
+  parasite si le thème ne change pas : même clé, nœud conservé).
+
+### 6.10 Espacement liste → bouton « Nouvelle catégorie » (13c, tâche 9 ter) — validé (D22)
+
+Composant : `CategoriesSection`
+(`src/app/features/settings/components/categories-section/`), section « Mes catégories » de
+Paramètres. Correction visuelle hors animation, rattachée à 13c comme D18 (même nature : espacement
+d'une card, aucune logique).
+
+**Constat** (règle en cause) — dans `categories-section.scss` :
+
+```scss
+mat-card-actions {
+  padding: 0 1rem 1rem; // aucun padding haut
+}
+```
+
+Le seul écart entre la dernière `mat-list-item` (ex. « Admin ») et le bouton « Nouvelle
+catégorie » est le padding bas par défaut de la liste MDC (`8px`) ; `mat-card-content` n'ajoute
+rien en bas (il n'est pas le dernier enfant de la card). Le bouton outlined paraît donc collé à la
+liste. Dans le cas « liste vide », `<p class="empty">` a `margin: 1rem 0` → 16 px avant le bouton,
+écart déjà correct.
+
+**Correction** — ajout dans `categories-section.scss` (le `.html` n'est **pas** modifié) :
+
+```scss
+// Écart dernière catégorie → bouton « Nouvelle catégorie » : 0.5rem + padding bas de la liste
+// (8px) = 1rem, comme le cas « Aucune catégorie » (.empty) et les autres sections de Paramètres.
+mat-list {
+  margin-bottom: 0.5rem;
+}
+```
+
+- **Valeur 0.5rem** (écart total rendu ≈ **1rem**, 16 px) plutôt que 0.75rem :
+  - D18 (0.75rem) règle un écart **titre → contenu** ; ici l'écart est **contenu → action** d'une
+    section de Paramètres, dont la référence sur la page est **1rem** (`.empty` à `margin: 1rem 0`,
+    `padding-top: 1rem` du contenu des sections Données / Préférences / Profil, padding latéral et
+    bas de `mat-card-actions` à 1rem — § 3).
+  - Avec 0.5rem, l'écart avant le bouton est **identique** que la liste soit remplie ou vide : pas
+    de saut de mise en page quand on crée la première catégorie ou qu'on supprime la dernière.
+  - 0.75rem donnerait 20 px, valeur absente de la page ; 1rem donnerait 24 px, plus que l'écart
+    titre → contenu de la section, ce qui détacherait trop le bouton de la liste qu'il alimente.
+- **`margin-bottom` sur `mat-list`** plutôt que `padding-top` sur `mat-card-actions` : la liste
+  n'existe que dans la branche `@else` → **le cas « liste vide » est inchangé par construction**
+  (un `padding-top` sur les actions aurait porté l'écart vide à 1.5rem).
+- **Sans `::ng-deep` ni `!important`** : `mat-list` est un élément du template de
+  `CategoriesSection`, le sélecteur encapsulé `mat-list[_ngcontent-…]` le cible directement.
+  Material ne pose aucune marge sur `.mat-mdc-list-base` / `.mdc-list` (seulement un padding) :
+  pas de conflit de spécificité. Le padding MDC de la liste n'est pas touché.
+- **Mobile** : aucune media query dans `features/settings` ; la card occupe toute la largeur, la
+  liste et le bouton gardent le même empilement vertical → même valeur, sans effet de bord
+  (vérifié visuellement < 768 px). Les reprises mobiles de Paramètres relèvent de l'étape 14.
+- **Accessibilité** : purement visuel ; ordre DOM, focus et zones de clic inchangés. Thèmes clair
+  et sombre : espacement indépendant des couleurs (vérification visuelle quand même, § 10).
+- À l'implémentation, contrôler dans DevTools que le padding bas de la liste vaut bien 8 px en
+  Material 22 ; s'il diffère, ajuster `margin-bottom` pour conserver un écart total de **1rem**
+  (même valeur que le cas vide), et le signaler dans le résumé.
+
 ---
 
 ## 7. Sous-tâches ordonnées
@@ -582,7 +760,7 @@ Le maintien du focus sur le bouton cliqué après déplacement (et l'annonce év
 4. `app.config.ts`. 5. Toggle Préférences.
 5 bis. Passe mineure post-revue (§ 12.2).
 
-**13b**
+**13b** (implémentée)
 
 6. View transitions (`rm-page`, racine figée). Vérif : sortie puis entrée montante nettement
    visibles dans Chrome ; instantané sous préférence ou système ; DevTools → Animations → vitesse
@@ -591,6 +769,11 @@ Le maintien du focus sur le bouton cliqué après déplacement (et l'annonce év
    inchangé ; Échap ferme.
 8. Avatar du header (`@for` à clé + classe statique). Vérif : emoji → emoji, image → image, emoji →
    image : fondu + zoom visibles depuis Paramètres ; reset sans flash d'`account_circle`.
+8 bis. **Correction reviewer (§ 12.4)** : dans `_motion.scss`, supprimer la surcharge
+   `transition-duration` sur `.mat-mdc-dialog-inner-container` et remplacer le commentaire
+   « fondu plus lent que le défaut Material (75 ms) » par le commentaire du § 6.5. Vérif : ouverture
+   toujours en 250 ms (inchangée) ; fermeture par un fondu court, **sans disparition brutale** ;
+   specs 13b vertes.
 
 **13c**
 
@@ -598,9 +781,20 @@ Le maintien du focus sur le bouton cliqué après déplacement (et l'annonce év
 9 bis. Espacement sous le titre des cards de catégorie : `padding-bottom: 0.75rem` sur
    `.category-card mat-card-header` dans `activity-grid.scss` (D18). Indépendant des animations,
    testable seul en visuel.
+9 ter. Espacement liste → bouton « Nouvelle catégorie » dans Paramètres > « Mes catégories » :
+   `mat-list { margin-bottom: 0.5rem; }` dans `categories-section.scss` (D22, § 6.10), écart total
+   ≈ 1rem. Indépendant des animations et des tâches 9 / 9 bis, testable seul en visuel. Vérif :
+   liste remplie → écart net entre la dernière catégorie et le bouton, égal à celui du cas « Aucune
+   catégorie » ; cas vide inchangé ; clair / sombre ; desktop et mobile < 768 px.
 10. « Marquer comme fait » (halo + pulse + coche) : Fait → animation ; Annuler → retour sans
     animation ; re-Fait → rejoue. Supprimer `rm-card-pulse`.
 11. Entrée backlog calendrier.
+11 bis. Bascule de l'icône de thème du header (D20, D21, § 6.9) : `themeIconKeys` dans `header.ts`,
+    `@for` à un élément + classe `rm-theme-icon-enter` dans `header.html`, keyframe
+    `rm-theme-icon-in` + règle gatée dans `_motion.scss`. Indépendante des tâches 9 à 11. Vérif :
+    clic → l'icône tourne en apparaissant, en clair → sombre **et** sombre → clair ; animation
+    jouée une fois au chargement de l'application (D21) ; sous réduction (préférence puis réglage
+    système), changement instantané ; `aria-label` toujours correct ; focus conservé sur le bouton.
 
 **13d**
 
@@ -612,8 +806,8 @@ Le maintien du focus sur le bouton cliqué après déplacement (et l'annonce év
 14. Transition d'état actif / estompé des chips.
 15. `aria-label` « Monter {nom} » / « Descendre {nom} » sur les boutons ↑ / ↓ (D16).
 
-Après chaque sous-étape : `npx prettier --write` puis `--check` sur les fichiers touchés,
-`ng lint`, `ng test --watch=false`, build prod.
+Après chaque sous-étape : `npx prettier --write` puis `--check` sur les fichiers touchés (en 13c,
+y compris `categories-section.scss`), `ng lint`, `ng test --watch=false`, build prod.
 
 ---
 
@@ -635,6 +829,9 @@ La visibilité réelle (D12) relève de la vérification visuelle (§ 10).
 **Specs dashboard / calendar / categories-section (13b)** — si elles vérifient la config de
 `dialog.open`, ajouter `enterAnimationDuration: '250ms'` ; sinon un cas par fichier.
 
+**Correction § 12.4 (13b)** — purement CSS : pas de nouveau test unitaire (jsdom ne calcule pas les
+transitions) ; vérification visuelle de la fermeture. Les specs existantes restent vertes.
+
 Pas de test unitaire de `withViewTransitions` (jsdom) : vérification manuelle.
 
 **`activity-card.spec.ts` (nouveau, 13c)** — inchangé :
@@ -649,6 +846,31 @@ Pas de test unitaire de `withViewTransitions` (jsdom) : vérification manuelle.
 **`activity-grid.spec.ts` (13c)** — chaque `mat-card.category-card` porte `rm-card-enter` et
 `--stagger-index` = son index. L'espacement sous le titre (D18) est purement visuel : pas de test
 unitaire (jsdom ne calcule pas les styles de mise en page).
+
+**`categories-section.spec.ts` (13c, tâche 9 ter)** — espacement liste → bouton (D22) purement
+visuel : **pas de nouveau test** (jsdom ne calcule pas la mise en page). Le `.html` n'étant pas
+modifié, les tests existants (liste, état vide « Aucune catégorie », boutons Modifier / Supprimer,
+« Nouvelle catégorie », config de `dialog.open`) doivent rester verts sans changement.
+
+**`header.spec.ts` — bascule de thème (13c, tâche 11 bis)** — `ThemeService` déjà mocké
+(`currentTheme` signal, `toggleTheme`). On teste l'état (nœud, classe, texte, attributs), jamais
+l'animation visuelle :
+
+- `themeIconKeys()` vaut `['dark_mode']` en thème clair, `['light_mode']` en sombre.
+- Le bouton contient **un seul** `<mat-icon>`, portant la classe `rm-theme-icon-enter`, en clair
+  comme en sombre.
+- Bascule clair → sombre (`currentTheme.set('dark')` + `whenStable`) ⇒ le `<mat-icon>` est un
+  **nouveau nœud** (référence différente), texte `light_mode`, classe `rm-theme-icon-enter` ;
+  idem sombre → clair (texte `dark_mode`).
+- Ré-émission de la même valeur (`currentTheme.set('light')` alors que déjà `light`) ou
+  changement d'un autre signal (nom d'utilisateur, avatar) ⇒ **même** nœud (pas de recréation).
+- `aria-label` du bouton : inchangé par rapport aux tests existants (« Passer en thème sombre » /
+  « Passer en thème clair »), mis à jour après bascule ; le test existant « a un aria-label selon
+  le thème courant » reste vert.
+- Non-régression : clic ⇒ `toggleTheme` appelé une fois, pas de snackbar ; erreur ⇒ snackbar
+  (tests existants verts).
+- Réduction des animations : purement CSS (gating), **pas** de test unitaire ; vérification
+  visuelle (§ 10).
 
 **`category-sidebar.spec.ts` (nouveau, 13d)** — `CategoryService` et `MotionService` mockés.
 
@@ -676,19 +898,24 @@ unitaire (jsdom ne calcule pas les styles de mise en page).
 | --- | --- |
 | Compatibilité export/import | Traité en 13a (champ optionnel, `isUser` + `cleanUser`, round-trip testé) |
 | Schéma Dexie | Aucun changement (champ non indexé) |
-| Animation « techniquement présente » mais imperceptible (retour R1) | Amplitudes et durées relevées (§ 6.5, § 6.6) ; critère d'acceptation visuel explicite par animation (§ 10) ; contrôle au panneau DevTools Animations |
-| Classe d'animation statique : l'animation rejoue si l'élément est ré-inséré | Voulu (cards réaffichées par le filtre, avatar recréé) ; aucune ré-insertion parasite identifiée (`track` par id / clé) |
+| Animation « techniquement présente » mais imperceptible (retour R1) | Amplitudes et durées relevées (§ 6.5, § 6.6, § 6.9) ; critère d'acceptation visuel explicite par animation (§ 10) ; contrôle au panneau DevTools Animations |
+| Classe d'animation statique : l'animation rejoue si l'élément est ré-inséré | Voulu (cards réaffichées par le filtre, avatar et icône de thème recréés) ; aucune ré-insertion parasite identifiée (`track` par id / clé) |
+| Surcharge CSS des durées des modales Material (fermeture coupée, disparition brutale) | Constaté en revue 13b ; corrigé (§ 12.4) : les durées restent pilotées par `enterAnimationDuration` / `exitAnimationDuration`, seul le `transform` est surchargé |
 | View transition : interactions bloquées ~550 ms | Durée bornée ; `skipTransition()` sous réduction |
 | `view-transition-name` sur `.layout-content` (contexte d'empilement, snapshot de la zone visible) | Overlays Material hors de `<main>` (cdk-overlay-container) ; contenu défilé capturé tel qu'affiché |
 | View transition + stagger cumulés au retour sur le dashboard | Accepté tel quel (D13) |
 | `scale(1.04)` + halo rognés par un `overflow` parent | Vérif visuelle ; réduire à 1.02 / retirer le halo si rognage |
 | Espacement sous le titre : surcharge du padding Material de `mat-card-header` | Sélecteur encapsulé plus spécifique que `.mat-mdc-card-header`, sans `::ng-deep` ni `!important` ; écart plus grand à l'état vide (1.5rem) à valider visuellement |
+| Espacement liste → « Nouvelle catégorie » (D22) : écart total dépendant du padding MDC de la liste (8 px supposés) | Contrôle DevTools à l'implémentation, ajustement pour garder 1rem au total ; marge sur `mat-list` seulement → cas vide non touché ; sélecteur encapsulé, sans `::ng-deep` ni `!important` |
+| Icône de thème : animation au premier rendu (chargement de l'app) | Comportement identique à l'avatar ; accepté par l'humain (D21) |
+| Icône de thème : rotation débordant du bouton rond (coins de l'icône pendant la rotation) | Icône 24 px carrée dans un bouton de 40–48 px : la diagonale (~34 px) reste dans le bouton ; vérif visuelle |
+| Icône de thème : clics très rapides répétés | Chaque clic change la clé → nouveau nœud, l'animation repart de zéro : pas d'état bloqué ; acceptable |
 | `animate.leave` sans animation calculée (réduction) | Spec + vérif visuelle : retrait immédiat attendu ; sinon garder `.rm-controls-leave` hors gating avec `animation-duration: 0s` |
 | Échange : lignes de hauteurs différentes (nom de catégorie sur deux lignes dans 180 px) | Léger décalage de départ, sans saut final ; accepté (D15). FLIP mesuré en JS plus tard si gênant |
 | Échange : focus perdu après déplacement de la ligne du bouton cliqué (préexistant) | Hors périmètre, backlog (D16) |
 | Échange : mise à jour optimiste sans gestion d'erreur de `reorder()`, écriture directe du signal du service (préexistant) | Hors périmètre, backlog étape 18 (D17) |
 | `:has()`, `color-mix()` | Chrome 111+, Safari 16.2+, Firefox 121+ |
-| Accessibilité | Animations décoratives ; aucune info portée par le seul mouvement ; pas de clignotement > 3 Hz ; réduction respectée partout (système **ou** préférence) ; `aria-label` ajoutés en 13d |
+| Accessibilité | Animations décoratives ; aucune info portée par le seul mouvement ; pas de clignotement > 3 Hz ; réduction respectée partout (système **ou** préférence) ; `aria-label` ajoutés en 13d ; `aria-label` de la bascule de thème inchangé |
 | API dépréciées | Aucune : pas de `@angular/animations`, pas de `NgZone`, pas de `ChangeDetectionStrategy` |
 
 ---
@@ -708,8 +935,12 @@ unitaire (jsdom ne calcule pas les styles de mise en page).
 - [ ] Navigation Dashboard / Calendrier / Paramètres (Chrome) : l'ancien contenu disparaît puis le
       nouveau **monte en fondu, clairement visible à l'œil à vitesse normale** ; header, sidebar et
       bottom-nav restent fixes. Instantané sous réduction et sans View Transitions.
-- [ ] `ActivityDialog` et `CategoryDialog` s'ouvrent en 250 ms (montée + léger zoom) depuis les
-      4 points d'entrée ; `ConfirmDialog` inchangé ; Échap ferme toujours.
+- [ ] `ActivityDialog` et `CategoryDialog` s'ouvrent en 250 ms (montée depuis 32 px + zoom depuis
+      0.92, D19) depuis les 4 points d'entrée ; `ConfirmDialog` inchangé ; Échap ferme toujours.
+- [ ] Fermeture de `ActivityDialog` / `CategoryDialog` (Annuler, Échap, enregistrement) : fondu
+      court de Material, surface immobile, **sans disparition brutale** (§ 12.4).
+- [ ] `_motion.scss` : plus aucune surcharge `transition-duration` sur
+      `.mat-mdc-dialog-inner-container` ; commentaire des modales corrigé (75 ms = durée de sortie).
 - [ ] Changement d'avatar depuis Paramètres (emoji → emoji, image → image, emoji ↔ image) : fondu
       + zoom de l'avatar du header **clairement visible** ; remise à zéro sans flash
       d'`account_circle`.
@@ -724,10 +955,27 @@ unitaire (jsdom ne calcule pas les styles de mise en page).
       sombre**, en **desktop** (grille multi-colonnes) et en **mobile** (< 768 px, DevTools mode
       appareil) ; card sans activité : « Aucune activité » correctement espacé ; aucune autre card
       Material de l'app modifiée.
+- [ ] Paramètres > « Mes catégories » (D22) : la dernière catégorie de la liste (ex. « Admin ») et
+      le bouton « Nouvelle catégorie » sont **nettement séparés (≈ 1rem)**, le bouton n'est plus
+      collé à la liste ; écart identique à celui du cas « Aucune catégorie », qui est **inchangé**.
+      Vérification visuelle en thème **clair et sombre**, en **desktop** et en **mobile**
+      (< 768 px, DevTools mode appareil) ; aucune autre section de Paramètres ni aucune autre
+      `mat-list` de l'app modifiée ; ni `::ng-deep` ni `!important` ajoutés.
 - [ ] « Fait » sur le dashboard : **halo vert, pulse de la card et coche qui « pop » visibles sans
       ralentir l'animation** ; bouton qui s'estompe vers « Réalisé » ; rien au chargement pour les
       activités déjà faites ; « Annuler » puis « Fait » rejoue l'animation.
 - [ ] Entrée calendrier ajoutée à `docs/backlog.md`.
+- [ ] Bouton de thème du header : à chaque clic, la nouvelle icône (lune / soleil) **tourne en
+      apparaissant (rotation + zoom + fondu), clairement visible à l'œil à vitesse normale**, en
+      passant du thème **clair au sombre et du sombre au clair** ; icône contrastée dans les deux
+      thèmes en fin d'animation.
+- [ ] Bouton de thème au chargement de l'application : l'icône joue son animation une fois, comme
+      l'avatar (D21) ; aucune ré-animation tant que le thème ne change pas.
+- [ ] Bouton de thème sous réduction (préférence « Réduire les animations » **et** réglage système
+      `reduce`) : icône changée instantanément, aucune rotation.
+- [ ] Bouton de thème : `aria-label` « Passer en thème sombre » / « Passer en thème clair » correct
+      après chaque bascule ; focus conservé sur le bouton ; zone de clic et ripple inchangés ;
+      thème toujours persistant après rechargement (non-régression).
 
 **13d**
 
@@ -744,7 +992,9 @@ unitaire (jsdom ne calcule pas les styles de mise en page).
 
 - [ ] Sous réduction (système **ou** préférence) : aucune animation ajoutée par l'étape, aucun
       élément ne reste invisible ou bloqué.
-- [ ] Thèmes clair et sombre vérifiés (halo vert lisible dans les deux).
+- [ ] Thèmes clair et sombre vérifiés (halo vert lisible, icône de thème contrastée dans les deux,
+      espacements D18 / D22 corrects dans les deux).
+- [ ] Aucun `::ng-deep` ni `!important` ajouté par l'étape (espacements D18 et D22 compris).
 - [ ] Aucune dépendance npm ajoutée ; `@angular/animations` toujours absent.
 - [ ] `ng lint` 0 erreur, `ng test` vert, build prod OK, Prettier check OK.
 
@@ -785,7 +1035,26 @@ unitaire (jsdom ne calcule pas les styles de mise en page).
   dashboard : `padding-bottom: 0.75rem` sur `mat-card-header` dans `activity-grid.scss`, intégré à
   13c (tâche 9 bis), car il touche les cards de catégorie.
 
-Aucune question ouverte.
+### Série 4 (actée — 13b, bascule de thème et espacement Paramètres)
+
+- **D19** (actée par l'humain) Écarts d'implémentation 13b validés : état initial des modales de
+  formulaire `translateY(32px) scale(0.92)` et règle `.mdc-dialog--closing` (§ 12.3). Correction
+  demandée par le reviewer à appliquer par l'implementer (§ 12.4).
+- **D20** (**validée par l'humain**) Animation du bouton de bascule de thème du header : icône
+  recréée à chaque bascule (`@for` à clé), rotation −180° + zoom 0.4 → 1 + fondu sur 500 ms, gatée
+  par la réduction des animations ; intégrée à 13c (tâche 11 bis, § 6.9).
+- **D21** (ex-Q1, actée par l'humain) Premier rendu : l'icône de thème joue son animation au
+  chargement de l'application, comme l'avatar depuis 13b. Classe statique conservée ; pas de
+  signal « premier rendu passé » ni d'`afterNextRender` dans `Header`.
+- **D22** (**actée, validée par l'humain**) Espacement entre la dernière catégorie et le bouton
+  « Nouvelle catégorie » dans Paramètres > « Mes catégories » : `mat-list { margin-bottom: 0.5rem; }`
+  dans `categories-section.scss` (écart total ≈ 1rem, aligné sur le cas « Aucune catégorie » et les
+  autres sections de Paramètres) ; `.html` inchangé, cas vide et mobile sans impact ; intégré à 13c
+  (tâche 9 ter, § 6.10), dans la continuité de D18.
+
+### Questions ouvertes
+
+Aucune question ouverte avant 13c.
 
 ---
 
@@ -817,3 +1086,33 @@ revue complète), avant le commit de 13a.
 3. **`preferences-section.spec.ts` : ciblage du toggle** — remplacer l'accès par index (`[2]`) par
    une sélection par libellé (« Réduire les animations ») ou par attribut, pour que l'ajout d'un
    toggle ne casse pas les tests.
+
+### 12.3 Écarts constatés en 13b — validés par l'humain (D19)
+
+- **(a) État initial des modales de formulaire** : `translateY(32px) scale(0.92)` au lieu de
+  `translateY(24px) scale(0.96)` prévu au § 6.5. Motif : le défaut Material est déjà
+  `scale(0.8)` en 150 ms ; avec 24 px / 0.96, la différence avec l'ouverture par défaut n'était pas
+  visible. **L'humain a jugé l'ouverture conforme.** § 6.5 mis à jour.
+- **(b) Règle `.mdc-dialog--closing`** ajoutée au retour à `transform: none` (en plus de
+  `.mdc-dialog--open`) : pendant la fermeture, la surface reste en place au lieu de repartir vers
+  l'état initial (descente + rétrécissement) ; la sortie est un fondu seul. § 6.5 mis à jour.
+
+### 12.4 Correction demandée par le reviewer 13b — à faire par l'implementer (tâche 8 bis)
+
+Dans `src/styles/_motion.scss`, bloc des modales de formulaire :
+
+1. **Supprimer** la surcharge `transition-duration: var(--motion-duration-medium)` sur
+   `.mat-mdc-dialog-inner-container`.
+   - À l'ouverture, elle est **inutile** : Material applique déjà
+     `--mat-dialog-transition-duration` = `enterAnimationDuration` (250 ms via
+     `FORM_DIALOG_ANIMATION`).
+   - À la fermeture, elle est **nuisible** : elle allongeait le fondu à 250 ms alors que Material
+     retire la modale du DOM au bout de `exitAnimationDuration` (75 ms) → le fondu est coupé à
+     ~30 % et la modale **disparaît brutalement**.
+2. **Corriger le commentaire** « fondu plus lent que le défaut Material (75 ms) » : 75 ms est la
+   durée de **sortie** de Material (150 ms à l'entrée). Nouveau commentaire (§ 6.5) : « Modales de
+   formulaire : montée + zoom à l'ouverture (250 ms via enterAnimationDuration) ; sortie laissée au
+   défaut Material (fondu de 75 ms, exitAnimationDuration). »
+
+Aucun autre fichier touché ; pas de nouveau test (CSS). Vérification : ouverture inchangée,
+fermeture en fondu court sans coupure, en thème clair et sombre (§ 10, 13b).

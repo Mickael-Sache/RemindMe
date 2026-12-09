@@ -52,3 +52,13 @@ Une entrée traitée est cochée, avec la référence du commit.
   ou après écriture) dans une méthode de `CategoryService`, et afficher l'erreur. Vérifier les
   autres écritures directes du signal dans l'app.
   *Origine : plan étape 13, décision D17.*
+
+- [ ] **Nettoyage de la spec `preferences-section.spec.ts` et d'un commentaire (13a)**
+  `preferences-section.spec.ts` (~l. 410) : `currentUser.set(null)` est inutile, le mock de
+  `MotionService` ne lit pas `currentUser` ; le test passe parce que le mock de
+  `setUserReducedMotion` ne modifie pas `userReduced`. Supprimer la ligne ou la commenter.
+  `preferences-section.ts` (~l. 48) : le commentaire de la resynchronisation du toggle ne cite que
+  le cas « aucun profil » alors que la condition couvre tout écart entre le toggle et l'état
+  effectif (`reducedMotion()`) ; le reformuler. À traiter lors d'une étape de nettoyage /
+  optimisation, quand les fonctionnalités auront atteint une certaine maturité.
+  *Origine : revue de la passe mineure 13a, étape 13.*

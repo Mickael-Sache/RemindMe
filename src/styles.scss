@@ -19,6 +19,13 @@ mat-card {
   border-radius: 16px !important;
 }
 
+// Settings sections: card titles sized like the dashboard headings (browser h3 size),
+// without the default h2 margins that pushed the content away from the top of the card
+.settings-page .mat-mdc-card-title h2 {
+  margin: 0;
+  font-size: 1.17rem;
+}
+
 // Reset global style
 *,
 *::before,

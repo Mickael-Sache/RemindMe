@@ -33,6 +33,9 @@ export class Header {
     return this.avatarService.isImageAvatar(avatar) ? 'image' : 'emoji';
   });
 
+  /** Liste à un élément trackée par la valeur de l'avatar : tout changement recrée le nœud et rejoue l'animation d'entrée. */
+  readonly avatarKeys = computed(() => [this.user()?.avatar ?? '']);
+
   readonly profileLabel = computed(() => {
     const user = this.user();
     return user ? `Profil et paramètres de ${user.name}` : 'Profil et paramètres';

@@ -127,6 +127,72 @@ describe('Header', () => {
     });
   });
 
+  describe("animation d'entrée de l'avatar", () => {
+    it('chaque variante (icône, emoji, image) porte la classe rm-avatar-enter', async () => {
+      expect(profileButton().querySelector('mat-icon.rm-avatar-enter')).not.toBeNull();
+
+      currentUser.set({ ...USER });
+      await render();
+      expect(profileButton().querySelector('.avatar-emoji.rm-avatar-enter')).not.toBeNull();
+
+      currentUser.set({ ...USER, avatar: IMAGE_AVATAR });
+      await render();
+      expect(profileButton().querySelector('img.avatar-img.rm-avatar-enter')).not.toBeNull();
+    });
+
+    it('avatarKeys vaut la valeur de avatar, ou [""] sans profil', async () => {
+      expect(component.avatarKeys()).toEqual(['']);
+      currentUser.set({ ...USER });
+      await render();
+      expect(component.avatarKeys()).toEqual(['🦊']);
+    });
+
+    it('emoji -> autre emoji : le nœud est recréé', async () => {
+      currentUser.set({ ...USER });
+      await render();
+      const before = profileButton().querySelector('.avatar-emoji');
+
+      currentUser.set({ ...USER, avatar: '🐱' });
+      await render();
+      const after = profileButton().querySelector('.avatar-emoji');
+
+      expect(after).not.toBe(before);
+      expect(after?.textContent).toContain('🐱');
+    });
+
+    it('image -> autre image : le nœud est recréé', async () => {
+      currentUser.set({ ...USER, avatar: IMAGE_AVATAR });
+      await render();
+      const before = profileButton().querySelector('img');
+
+      currentUser.set({ ...USER, avatar: 'data:image/webp;base64,BBBB' });
+      await render();
+      const after = profileButton().querySelector('img');
+
+      expect(after).not.toBe(before);
+      expect(after?.getAttribute('src')).toBe('data:image/webp;base64,BBBB');
+    });
+
+    it('avatar inchangé (autre champ modifié) : le nœud est conservé', async () => {
+      currentUser.set({ ...USER });
+      await render();
+      const before = profileButton().querySelector('.avatar-emoji');
+
+      currentUser.set({ ...USER, name: 'Zoé' });
+      await render();
+
+      expect(profileButton().querySelector('.avatar-emoji')).toBe(before);
+    });
+
+    it('un seul élément d’avatar est présent à la fois', async () => {
+      currentUser.set({ ...USER });
+      await render();
+      currentUser.set({ ...USER, avatar: '🐱' });
+      await render();
+      expect(profileButton().querySelectorAll('.rm-avatar-enter').length).toBe(1);
+    });
+  });
+
   describe('libellé du bouton profil', () => {
     it("inclut le nom de l'utilisateur", async () => {
       currentUser.set({ ...USER, name: 'Bob' });

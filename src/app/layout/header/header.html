@@ -31,15 +31,19 @@
       [attr.aria-label]="profileLabel()"
       class="avatar-btn"
     >
-      @switch (avatarKind()) {
-        @case ('image') {
-          <img class="avatar-img" [src]="user()!.avatar" alt="" />
-        }
-        @case ('emoji') {
-          <span class="avatar-emoji" aria-hidden="true">{{ user()!.avatar }}</span>
-        }
-        @default {
-          <mat-icon>account_circle</mat-icon>
+      @for (key of avatarKeys(); track key) {
+        @switch (avatarKind()) {
+          @case ('image') {
+            <img class="avatar-img rm-avatar-enter" [src]="user()!.avatar" alt="" />
+          }
+          @case ('emoji') {
+            <span class="avatar-emoji rm-avatar-enter" aria-hidden="true">
+              {{ user()!.avatar }}
+            </span>
+          }
+          @default {
+            <mat-icon class="avatar-placeholder rm-avatar-enter">account_circle</mat-icon>
+          }
         }
       }
     </button>

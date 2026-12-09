@@ -4,7 +4,7 @@ import {
   provideAppInitializer,
   provideZonelessChangeDetection,
 } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import { provideRouter, withViewTransitions } from '@angular/router';
 // import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 
 import { MATERIAL_ANIMATIONS, provideNativeDateAdapter } from '@angular/material/core';
@@ -21,7 +21,15 @@ registerLocaleData(localeFr);
 export const appConfig: ApplicationConfig = {
   providers: [
     provideZonelessChangeDetection(),
-    provideRouter(routes),
+    provideRouter(
+      routes,
+      withViewTransitions({
+        skipInitialTransition: true,
+        onViewTransitionCreated: ({ transition }) => {
+          if (inject(MotionService).reducedMotion()) transition.skipTransition();
+        },
+      })
+    ),
     provideNativeDateAdapter(),
     { provide: LOCALE_ID, useValue: 'fr-FR' },
     provideAppInitializer(() => {

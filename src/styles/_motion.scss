@@ -2,7 +2,9 @@
   --motion-duration-short: 150ms;
   --motion-duration-medium: 250ms; // M3 medium1
   --motion-duration-long: 400ms;
+  --motion-duration-emphasized: 500ms; // M3 long2, entrées marquées
   --motion-easing-standard: cubic-bezier(0.2, 0, 0, 1); // M3 standard
+  --motion-easing-accelerate: cubic-bezier(0.3, 0, 1, 1); // M3 emphasized-accelerate (sorties)
   --motion-easing-emphasized-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1); // M3 entrée
   --motion-stagger-step: 60ms;
   --motion-stagger-max: 8; // au-delà de la 8e card, plus de délai supplémentaire
@@ -41,10 +43,77 @@
   }
 }
 
+@keyframes rm-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes rm-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes rm-avatar-in {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+
 // Toutes les règles d'animation ajoutées par l'application vivent dans ce bloc :
 // elles n'existent pas quand le système ou la préférence demande de réduire les animations.
 @media (prefers-reduced-motion: no-preference) {
   html:not(.reduce-motion) {
-    // 13b : view transitions, modales, avatar — 13c : cards
+    // Transition de route : seul le contenu (.layout-content) est animé, le reste est figé.
+    .layout-content {
+      view-transition-name: rm-page;
+    }
+
+    &::view-transition-old(root),
+    &::view-transition-new(root) {
+      animation: none;
+    }
+
+    &::view-transition-group(rm-page) {
+      animation-duration: 0s; // pas de morphing
+    }
+
+    &::view-transition-old(rm-page) {
+      animation: rm-fade-out var(--motion-duration-short) var(--motion-easing-accelerate) both;
+    }
+
+    &::view-transition-new(rm-page) {
+      // démarre quand l'ancien contenu a disparu
+      animation: rm-page-in var(--motion-duration-long) var(--motion-easing-emphasized-decelerate)
+        var(--motion-duration-short) both;
+    }
+
+    // Modales de formulaire : montée + zoom (la sortie reste à la durée Material, 75 ms).
+    .mat-mdc-dialog-container:has(app-activity-dialog, app-category-dialog) {
+      .mat-mdc-dialog-surface {
+        transform: translateY(32px) scale(0.92);
+        transition-timing-function: var(--motion-easing-emphasized-decelerate);
+      }
+
+      // Plus spécifique que la règle précédente : indispensable pour l'état ouvert / fermeture.
+      &.mdc-dialog--open .mat-mdc-dialog-surface,
+      &.mdc-dialog--closing .mat-mdc-dialog-surface {
+        transform: none;
+      }
+    }
+
+    // Avatar du header : nœud recréé à chaque changement, l'animation démarre à l'insertion.
+    .rm-avatar-enter {
+      animation: rm-avatar-in var(--motion-duration-emphasized)
+        var(--motion-easing-emphasized-decelerate) both;
+    }
+
+    // Retardée : lors d'un reset, l'état « sans avatar » est remplacé avant d'être visible.
+    .avatar-placeholder.rm-avatar-enter {
+      animation-delay: var(--motion-duration-short);
+    }
   }
 }

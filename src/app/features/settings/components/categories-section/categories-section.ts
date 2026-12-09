@@ -10,6 +10,7 @@ import { ActivityService } from '@core/services/activity.service';
 import { CategoryService } from '@core/services/category.service';
 import { CategoryBadge } from '@shared/components/category-badge/category-badge';
 import { CategoryDialog } from '@shared/components/category-dialog/category-dialog';
+import { FORM_DIALOG_ANIMATION } from '@shared/animations/form-dialog-animation';
 import { openConfirmDialog } from '@shared/components/confirm-dialog/confirm-dialog';
 
 @Component({
@@ -41,11 +42,15 @@ export class CategoriesSection {
   }
 
   onAdd(): void {
-    this.dialog.open(CategoryDialog, { data: {}, width: '480px' });
+    this.dialog.open(CategoryDialog, { data: {}, width: '480px', ...FORM_DIALOG_ANIMATION });
   }
 
   onEdit(category: Category): void {
-    this.dialog.open(CategoryDialog, { data: { category }, width: '480px' });
+    this.dialog.open(CategoryDialog, {
+      data: { category },
+      width: '480px',
+      ...FORM_DIALOG_ANIMATION,
+    });
   }
 
   async onDelete(category: Category): Promise<void> {

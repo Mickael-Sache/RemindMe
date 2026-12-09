@@ -157,11 +157,6 @@ export class Dashboard implements OnInit {
     this.dialog.open(CategoryDialog, { data: {}, width: '480px' });
   }
 
-  // Open dialog and Edit Category
-  openEditCategory(category: Category): void {
-    this.dialog.open(CategoryDialog, { data: { category }, width: '480px' });
-  }
-
   // Mark an activity as done with undo snackbar
   async markAsDone(activity: Activity): Promise<void> {
     if (activity.id === undefined) return;

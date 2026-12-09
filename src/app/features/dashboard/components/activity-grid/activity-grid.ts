@@ -19,7 +19,6 @@ export class ActivityGrid {
   @Input({ required: true }) activitiesByCategory!: Map<number, Activity[]>;
   @Input({ required: true }) activityCountByCategory!: Map<number, number>;
 
-  @Output() editCategory = new EventEmitter<Category>();
   @Output() addActivity = new EventEmitter<Category>();
   @Output() editActivity = new EventEmitter<Activity>();
   @Output() markActivityDone = new EventEmitter<Activity>();

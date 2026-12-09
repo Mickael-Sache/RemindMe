@@ -56,9 +56,9 @@
         themeService.currentTheme() === 'light' ? 'Passer en thème sombre' : 'Passer en thème clair'
       "
     >
-      <mat-icon>
-        {{ themeService.currentTheme() === 'light' ? 'dark_mode' : 'light_mode' }}
-      </mat-icon>
+      @for (icon of themeIconKeys(); track icon) {
+        <mat-icon class="rm-theme-icon-enter">{{ icon }}</mat-icon>
+      }
     </button>
   </div>
 </header>

@@ -18,6 +18,13 @@
   align-items: center;
 }
 
+// Écart dernière catégorie → bouton « Nouvelle catégorie » = 1rem, comme .hint → boutons (Données).
+// Padding et non marge : Material annule la marge basse du dernier enfant de mat-card-content
+// (.mat-mdc-card-content > :last-child, spécificité 0,3,0). Remplace le padding bas MDC (8px).
+mat-list {
+  padding-bottom: 1rem;
+}
+
 mat-card-actions {
   padding: 0 1rem 1rem;
 }

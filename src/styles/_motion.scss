@@ -37,12 +37,6 @@
   }
 }
 
-@keyframes rm-card-pulse {
-  40% {
-    transform: scale(1.03);
-  }
-}
-
 @keyframes rm-fade-out {
   to {
     opacity: 0;
@@ -60,6 +54,35 @@
   from {
     opacity: 0;
     transform: scale(0.5);
+  }
+}
+
+@keyframes rm-theme-icon-in {
+  from {
+    opacity: 0;
+    transform: rotate(-180deg) scale(0.4);
+  }
+}
+
+@keyframes rm-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.98);
+  }
+}
+
+@keyframes rm-card-complete {
+  0% {
+    transform: none;
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--status-ok) 60%, transparent);
+  }
+  35% {
+    transform: scale(1.04);
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--status-ok) 35%, transparent);
+  }
+  100% {
+    transform: none;
+    box-shadow: 0 0 0 10px transparent;
   }
 }
 
@@ -114,6 +137,35 @@
     // Retardée : lors d'un reset, l'état « sans avatar » est remplacé avant d'être visible.
     .avatar-placeholder.rm-avatar-enter {
       animation-delay: var(--motion-duration-short);
+    }
+
+    // Icône de thème du header : nœud recréé à chaque bascule, l'animation démarre à l'insertion.
+    .rm-theme-icon-enter {
+      animation: rm-theme-icon-in var(--motion-duration-emphasized)
+        var(--motion-easing-emphasized-decelerate) both;
+    }
+
+    // Entrée échelonnée des cards de catégorie (plafonnée à --motion-stagger-max).
+    .rm-card-enter {
+      animation: rm-card-in var(--motion-duration-emphasized)
+        var(--motion-easing-emphasized-decelerate) both;
+      animation-delay: calc(
+        min(var(--stagger-index, 0), var(--motion-stagger-max)) * var(--motion-stagger-step)
+      );
+    }
+
+    // « Marquer comme fait » : halo + pulse de la card, coche qui « pop ».
+    .rm-card-complete {
+      animation: rm-card-complete var(--motion-duration-emphasized) var(--motion-easing-standard);
+    }
+
+    .rm-card-complete .btn-done mat-icon {
+      animation: rm-check-pop var(--motion-duration-long) var(--motion-easing-emphasized-decelerate);
+    }
+
+    .rm-state-fade {
+      transition: opacity, color, border-color, background-color;
+      transition-duration: var(--motion-duration-long);
     }
   }
 }

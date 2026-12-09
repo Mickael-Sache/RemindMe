@@ -86,6 +86,39 @@
   }
 }
 
+@keyframes rm-controls-expand {
+  from {
+    width: 0;
+    opacity: 0;
+  }
+}
+
+// Échange de catégories : les copies « -alt » ne diffèrent que par le nom, ce qui permet de
+// rejouer l'animation sur un même élément lors de clics successifs.
+@keyframes rm-swap-from-below {
+  from {
+    transform: translateY(calc(100% + var(--chip-row-gap, 0.4rem)));
+  }
+}
+
+@keyframes rm-swap-from-below-alt {
+  from {
+    transform: translateY(calc(100% + var(--chip-row-gap, 0.4rem)));
+  }
+}
+
+@keyframes rm-swap-from-above {
+  from {
+    transform: translateY(calc(-100% - var(--chip-row-gap, 0.4rem)));
+  }
+}
+
+@keyframes rm-swap-from-above-alt {
+  from {
+    transform: translateY(calc(-100% - var(--chip-row-gap, 0.4rem)));
+  }
+}
+
 // Toutes les règles d'animation ajoutées par l'application vivent dans ce bloc :
 // elles n'existent pas quand le système ou la préférence demande de réduire les animations.
 @media (prefers-reduced-motion: no-preference) {
@@ -166,6 +199,48 @@
     .rm-state-fade {
       transition: opacity, color, border-color, background-color;
       transition-duration: var(--motion-duration-long);
+    }
+
+    // Mode « Réorganiser » : les contrôles ↑ / ↓ s'élargissent à l'entrée ; à la sortie ils
+    // disparaissent sans animation (retrait immédiat du DOM).
+    .rm-controls-enter {
+      overflow: hidden;
+      animation: rm-controls-expand var(--motion-duration-emphasized)
+        var(--motion-easing-emphasized-decelerate) both;
+    }
+
+    // Échange de deux catégories : glissement depuis l'ancienne place (translateY de ±100 % + gap).
+    .rm-swap-from-below,
+    .rm-swap-from-below-alt,
+    .rm-swap-from-above,
+    .rm-swap-from-above-alt {
+      position: relative;
+      animation-duration: var(--motion-duration-emphasized);
+      animation-timing-function: var(--motion-easing-emphasized-decelerate);
+    }
+
+    .rm-swap-from-below {
+      animation-name: rm-swap-from-below;
+      z-index: 1; // la ligne qui monte passe au-dessus de l'autre : la cliquée pour ↑, sa voisine pour ↓
+    }
+
+    .rm-swap-from-below-alt {
+      animation-name: rm-swap-from-below-alt;
+      z-index: 1;
+    }
+
+    .rm-swap-from-above {
+      animation-name: rm-swap-from-above;
+    }
+
+    .rm-swap-from-above-alt {
+      animation-name: rm-swap-from-above-alt;
+    }
+
+    // Fondu actif / estompé des chips de catégorie.
+    .category-chips .mat-mdc-chip {
+      transition: background-color, opacity;
+      transition-duration: var(--motion-duration-medium);
     }
   }
 }

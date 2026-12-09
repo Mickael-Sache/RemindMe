@@ -25,7 +25,8 @@
 .category-chips {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  --chip-row-gap: 0.4rem;
+  gap: var(--chip-row-gap);
 }
 
 .chip-row {

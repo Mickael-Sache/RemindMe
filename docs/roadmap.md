@@ -1,7 +1,7 @@
 # RemindMe — Roadmap (tâches restantes)
 
-> **Avancement** : Phases 1–4 terminées (étapes 1 à 11 incluses — dashboard, formulaires, CI/CD, calendrier).
-> **Prochaine étape** : Étape 12 — Paramètres & Profil.
+> **Avancement** : étapes 1 à 12 terminées (dashboard, formulaires, CI/CD, calendrier, paramètres & profil).
+> **Prochaine étape** : Étape 13 — Animations & Micro-interactions.
 
 ---
 
@@ -25,11 +25,13 @@
 - [x] Formulaire de profil : nom, avatar (upload image ou emoji)
 - [x] Toggle thème light/dark (lié à `ThemeService`)
 - [x] Toggle notifications on/off (lié à `NotificationService.requestPermission()`)
-- [ ] Section « Mes catégories » : liste avec boutons éditer / supprimer
-- [ ] Suppression sur la card du dashboard la possibilité d'éditer une catégorie
-- [ ] Section « Données » : export JSON, import JSON, remise à zéro
-- [ ] Confirmation avant suppression ou reset (`ConfirmDialogComponent`)
+- [x] Section « Mes catégories » : liste avec boutons éditer / supprimer
+- [x] Suppression sur la card du dashboard la possibilité d'éditer une catégorie
+- [x] Section « Données » : export JSON, import JSON, remise à zéro
+- [x] Confirmation avant suppression ou reset (`ConfirmDialogComponent`)
 - [x] Afficher l'avatar du profil dans le header (à la place de l'icône `account_circle`)
+
+> **Note** : supprimer une catégorie utilisée supprime aussi ses activités, après confirmation indiquant leur nombre. L'import est validé avant toute écriture (format versionné, ancien format accepté ; sans profil → profil par défaut ; plusieurs profils → refusé). Indicateur de chargement (après 300 ms) pendant import et remise à zéro.
 
 ---
 
@@ -39,6 +41,7 @@
 - [ ] Animation de validation « marquer comme fait » (coche + scale + fade)
 - [ ] Transition de route (fade entre les pages)
 - [ ] Animation d'ouverture des modales de formulaire
+- [ ] Fondu sur l'avatar du header lors de son changement (masque le bref passage à l'icône `account_circle` pendant une remise à zéro des données)
 
 ---
 

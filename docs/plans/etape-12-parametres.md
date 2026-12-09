@@ -18,11 +18,11 @@ par un `ConfirmDialog` enfin implémenté. L'édition de catégorie est retirée
 
 ## 2. Découpage en sous-étapes (validé)
 
-| Sous-étape | Contenu | Fichiers (hors specs) |
-|---|---|---|
-| **12a — Fondations core** | `ConfirmDialog`, validation d'import, `clearAll` / `resetToDefaults`, `UserService`, `NotificationService`, `CategoryService` (comptage + cascade), `AvatarService` | ~10 |
-| **12b — Profil, préférences, header** | Page Settings (squelette), section Profil, section Préférences (thème + notifications), persistance du thème dans le profil, avatar dans le header | ~14 |
-| **12c — Catégories, données, dashboard** | Section Catégories, section Données, retrait du bouton d'édition de catégorie du dashboard | ~11 |
+| Sous-étape                               | Contenu                                                                                                                                                             | Fichiers (hors specs) |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| **12a — Fondations core**                | `ConfirmDialog`, validation d'import, `clearAll` / `resetToDefaults`, `UserService`, `NotificationService`, `CategoryService` (comptage + cascade), `AvatarService` | ~10                   |
+| **12b — Profil, préférences, header**    | Page Settings (squelette), section Profil, section Préférences (thème + notifications), persistance du thème dans le profil, avatar dans le header                  | ~14                   |
+| **12c — Catégories, données, dashboard** | Section Catégories, section Données, retrait du bouton d'édition de catégorie du dashboard                                                                          | ~11                   |
 
 Chaque sous-étape fait un cycle implementer → test-writer → reviewer et passe la définition de
 « terminé ». 12b dépasse légèrement le seuil de 10 fichiers à cause du header, mais chaque fichier
@@ -32,22 +32,22 @@ y est peu modifié ; pas de nouvelle découpe.
 
 ## 3. État des lieux (code existant)
 
-| Élément | Constat | Conséquence |
-|---|---|---|
-| `features/settings/settings.ts` | Placeholder avec template inline ; `settings.html` / `.scss` existent mais inutilisés (`templateUrl` commenté) | Basculer sur `templateUrl` / `styleUrl` |
-| `shared/components/confirm-dialog/*` | Coquille vide (`<p>confirm-dialog works!</p>`) | À implémenter (§ 7.4) |
-| `StorageService.importFromJson` | `JSON.parse` brut, aucun contrôle, `bulkAdd(data.x)` sur `any` implicite | Validation complète avant écriture (§ 7.3) |
-| `StorageService.clearAll` | Vide `categories` + `activities`, **pas `users`**, hors transaction | Corriger (§ 7.5) |
-| `StorageService.exportToJson` | `{ categories, activities, users }` sans métadonnées | Enveloppe versionnée ; l'ancien format reste accepté à l'import |
-| `UserService.currentUser` | `signal` public mutable, jamais lu, `getUser()` jamais appelé ; id `1` codé en dur | `.asReadonly()`, id réel mémorisé, chargement au démarrage (`App`) |
-| `NotificationService.requestPermission` | Correct, mais aucun accès à l'état courant de permission | Ajouter `permissionState()` / `isSupported()` |
-| `ThemeService` | Source = `localStorage` ; `User.theme` jamais synchronisé ; le header appelle `toggleTheme()` | `ThemeService` persiste aussi dans `User.theme` via `UserService` (décision 1) |
-| `CategoryService.delete` | Supprime sans tenir compte des activités → orphelines | Cascade transactionnelle (décision 3, § 7.6) |
-| `ActivityGrid` (dashboard) | Bouton icône `edit` (sans `aria-label`) → `editCategory` → `Dashboard.openEditCategory` | À retirer (12c) ; FAB d'ajout de catégorie conservé (décision 9) |
-| `CategoryDialog` | Réutilisable tel quel depuis Settings | Erreurs Dexie / `aria-label` : **hors périmètre**, étape 16 (décision 7) |
-| `Header` | Icône `account_circle` fixe ; bouton thème sans `aria-label` | Afficher l'avatar du profil (décision 8) |
-| `Activity.lastDoneAt` | Deux formats coexistent : `YYYY-MM-DD` (`markAsDone`) et ISO complet (`ActivityDialog`) | Le validateur accepte les deux |
-| Schéma Dexie | `version(1)`, `users: '++id'`, `activities` indexé sur `categoryId` | **Pas de changement de schéma** (§ 7.8) |
+| Élément                                 | Constat                                                                                                        | Conséquence                                                                    |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `features/settings/settings.ts`         | Placeholder avec template inline ; `settings.html` / `.scss` existent mais inutilisés (`templateUrl` commenté) | Basculer sur `templateUrl` / `styleUrl`                                        |
+| `shared/components/confirm-dialog/*`    | Coquille vide (`<p>confirm-dialog works!</p>`)                                                                 | À implémenter (§ 7.4)                                                          |
+| `StorageService.importFromJson`         | `JSON.parse` brut, aucun contrôle, `bulkAdd(data.x)` sur `any` implicite                                       | Validation complète avant écriture (§ 7.3)                                     |
+| `StorageService.clearAll`               | Vide `categories` + `activities`, **pas `users`**, hors transaction                                            | Corriger (§ 7.5)                                                               |
+| `StorageService.exportToJson`           | `{ categories, activities, users }` sans métadonnées                                                           | Enveloppe versionnée ; l'ancien format reste accepté à l'import                |
+| `UserService.currentUser`               | `signal` public mutable, jamais lu, `getUser()` jamais appelé ; id `1` codé en dur                             | `.asReadonly()`, id réel mémorisé, chargement au démarrage (`App`)             |
+| `NotificationService.requestPermission` | Correct, mais aucun accès à l'état courant de permission                                                       | Ajouter `permissionState()` / `isSupported()`                                  |
+| `ThemeService`                          | Source = `localStorage` ; `User.theme` jamais synchronisé ; le header appelle `toggleTheme()`                  | `ThemeService` persiste aussi dans `User.theme` via `UserService` (décision 1) |
+| `CategoryService.delete`                | Supprime sans tenir compte des activités → orphelines                                                          | Cascade transactionnelle (décision 3, § 7.6)                                   |
+| `ActivityGrid` (dashboard)              | Bouton icône `edit` (sans `aria-label`) → `editCategory` → `Dashboard.openEditCategory`                        | À retirer (12c) ; FAB d'ajout de catégorie conservé (décision 9)               |
+| `CategoryDialog`                        | Réutilisable tel quel depuis Settings                                                                          | Erreurs Dexie / `aria-label` : **hors périmètre**, étape 16 (décision 7)       |
+| `Header`                                | Icône `account_circle` fixe ; bouton thème sans `aria-label`                                                   | Afficher l'avatar du profil (décision 8)                                       |
+| `Activity.lastDoneAt`                   | Deux formats coexistent : `YYYY-MM-DD` (`markAsDone`) et ISO complet (`ActivityDialog`)                        | Le validateur accepte les deux                                                 |
+| Schéma Dexie                            | `version(1)`, `users: '++id'`, `activities` indexé sur `categoryId`                                            | **Pas de changement de schéma** (§ 7.8)                                        |
 
 ---
 
@@ -56,6 +56,7 @@ y est peu modifié ; pas de nouvelle découpe.
 ### 12a — Fondations core
 
 **À créer**
+
 - `src/app/core/models/backup.model.ts` — types de l'export.
 - `src/app/core/services/backup-validator.ts` — fonctions pures de validation (pas d'`@Injectable`, pas de Dexie).
 - `src/app/core/services/backup-validator.spec.ts`
@@ -63,6 +64,7 @@ y est peu modifié ; pas de nouvelle découpe.
 - `src/app/core/services/avatar.service.spec.ts`
 
 **À modifier**
+
 - `src/app/core/services/storage.service.ts` (+ `.spec.ts`)
 - `src/app/core/services/user.service.ts` (+ `.spec.ts`)
 - `src/app/core/services/notification.service.ts` (+ `.spec.ts`)
@@ -72,10 +74,12 @@ y est peu modifié ; pas de nouvelle découpe.
 ### 12b — Profil, préférences, header
 
 **À créer**
+
 - `src/app/features/settings/components/profile-section/profile-section.ts` / `.html` / `.scss` / `.spec.ts`
 - `src/app/features/settings/components/preferences-section/preferences-section.ts` / `.html` / `.scss` / `.spec.ts`
 
 **À modifier**
+
 - `src/app/features/settings/settings.ts` / `.html` / `.scss` / `.spec.ts`
 - `src/app/core/services/theme.service.ts` (+ `.spec.ts`) — persistance dans le profil
 - `src/app/layout/header/header.ts` / `.html` / `.scss` (+ `.spec.ts`) — avatar + toggle thème avec gestion d'erreur
@@ -84,10 +88,12 @@ y est peu modifié ; pas de nouvelle découpe.
 ### 12c — Catégories, données, dashboard
 
 **À créer**
+
 - `src/app/features/settings/components/categories-section/categories-section.ts` / `.html` / `.scss` / `.spec.ts`
 - `src/app/features/settings/components/data-section/data-section.ts` / `.html` / `.scss` / `.spec.ts`
 
 **À modifier**
+
 - `src/app/features/settings/settings.html` (intégration des 2 sections)
 - `src/app/features/settings/settings.ts` / `.spec.ts` : `ngOnInit` avec chargements
   `CategoryService.loadAll()` + `ActivityService.loadAll()` en try/catch → snackbar d'échec (§ 5.10).
@@ -112,29 +118,29 @@ export const BACKUP_VERSION = 1;
 export interface BackupData {
   categories: Category[];
   activities: Activity[];
-  users: User[];          // 0 ou 1 élément après validation
+  users: User[]; // 0 ou 1 élément après validation
 }
 
 export interface BackupEnvelope extends BackupData {
   format: typeof BACKUP_FORMAT;
-  version: number;        // version du format d'export (indépendante de la version Dexie)
-  exportedAt: string;     // ISO 8601
+  version: number; // version du format d'export (indépendante de la version Dexie)
+  exportedAt: string; // ISO 8601
 }
 
 export type BackupValidationResult =
   | { ok: true; data: BackupData }
-  | { ok: false; errors: string[] };   // messages FR, affichables
+  | { ok: false; errors: string[] }; // messages FR, affichables
 
 export interface ImportResult {
-  defaultProfileCreated: boolean;      // true si le fichier ne contenait aucun profil
+  defaultProfileCreated: boolean; // true si le fichier ne contenait aucun profil
 }
 ```
 
 ### 5.2 `core/services/backup-validator.ts` (fonctions pures)
 
 ```ts
-export const MAX_IMPORT_SIZE_BYTES = 5 * 1024 * 1024;   // 5 Mo
-export const MAX_AVATAR_DATA_URL_LENGTH = 200_000;      // ~150 Ko binaires
+export const MAX_IMPORT_SIZE_BYTES = 5 * 1024 * 1024; // 5 Mo
+export const MAX_AVATAR_DATA_URL_LENGTH = 200_000; // ~150 Ko binaires
 
 export function parseBackup(json: string): BackupValidationResult;
 // exportées pour les tests :
@@ -223,6 +229,7 @@ async deleteWithActivities(id: number): Promise<number>;
 // après commit : this.categories.update(filtre) puis await activityService.loadAll()
 // retourne n (nombre d'activités supprimées)
 ```
+
 `delete(id)` existant est conservé (utilisable pour une catégorie vide) ; la section Catégories
 appelle toujours `deleteWithActivities` (comportement identique si `n === 0`).
 Pas de dépendance circulaire : `ActivityService` n'injecte que `ReminderService`.
@@ -237,6 +244,7 @@ export const AVATAR_SIZE_PX = 128;
 async fromFile(file: File): Promise<string>;   // data URL image/webp (fallback image/jpeg), 128×128, recadrage centré
 isImageAvatar(avatar: string): boolean;        // avatar.startsWith('data:image/')
 ```
+
 Lève une `Error` avec message FR si type non accepté, fichier trop lourd ou décodage impossible.
 
 ### 5.9 `ConfirmDialog` (`shared/components/confirm-dialog/confirm-dialog.ts`)
@@ -245,16 +253,16 @@ Lève une `Error` avec message FR si type non accepté, fichier trop lourd ou d�
 export interface ConfirmDialogData {
   title: string;
   message: string;
-  confirmLabel?: string;   // défaut 'Confirmer'
-  cancelLabel?: string;    // défaut 'Annuler'
-  destructive?: boolean;   // bouton de confirmation en couleur « error »
+  confirmLabel?: string; // défaut 'Confirmer'
+  cancelLabel?: string; // défaut 'Annuler'
+  destructive?: boolean; // bouton de confirmation en couleur « error »
 }
 
 export class ConfirmDialog {
   readonly data = inject<ConfirmDialogData>(MAT_DIALOG_DATA);
   private readonly dialogRef = inject<MatDialogRef<ConfirmDialog, boolean>>(MatDialogRef);
-  confirm(): void;   // close(true)
-  cancel(): void;    // close(false)
+  confirm(): void; // close(true)
+  cancel(): void; // close(false)
 }
 
 /** Ouvre le dialog et résout toujours un booléen (Échap / clic backdrop → false). */
@@ -263,16 +271,17 @@ export function openConfirmDialog(dialog: MatDialog, data: ConfirmDialogData): P
 
 ### 5.10 Composants (standalone, `inject()`, signal `input()` / `output()`)
 
-| Composant | Inputs / Outputs | Services injectés |
-|---|---|---|
-| `Settings` (page) | — | `CategoryService`, `ActivityService`, `UserService`, `MatSnackBar` (chargements en `ngOnInit`, try/catch) |
-| `ProfileSection` | aucun (lit `UserService.currentUser`) | `UserService`, `AvatarService`, `MatSnackBar` |
-| `PreferencesSection` | aucun | `ThemeService`, `NotificationService`, `UserService`, `MatSnackBar` |
-| `CategoriesSection` | aucun | `CategoryService`, `ActivityService`, `MatDialog`, `MatSnackBar` |
-| `DataSection` | aucun | `StorageService`, `MatDialog`, `MatSnackBar` |
-| `Header` (modifié) | inchangé | + `UserService`, `AvatarService`, `MatSnackBar` |
+| Composant            | Inputs / Outputs                      | Services injectés                                                                                         |
+| -------------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `Settings` (page)    | —                                     | `CategoryService`, `ActivityService`, `UserService`, `MatSnackBar` (chargements en `ngOnInit`, try/catch) |
+| `ProfileSection`     | aucun (lit `UserService.currentUser`) | `UserService`, `AvatarService`, `MatSnackBar`                                                             |
+| `PreferencesSection` | aucun                                 | `ThemeService`, `NotificationService`, `UserService`, `MatSnackBar`                                       |
+| `CategoriesSection`  | aucun                                 | `CategoryService`, `ActivityService`, `MatDialog`, `MatSnackBar`                                          |
+| `DataSection`        | aucun                                 | `StorageService`, `MatDialog`, `MatSnackBar`                                                              |
+| `Header` (modifié)   | inchangé                              | + `UserService`, `AvatarService`, `MatSnackBar`                                                           |
 
 `Header` ajoute :
+
 ```ts
 readonly user = this.userService.currentUser;
 readonly avatarKind = computed<'image' | 'emoji' | 'none'>(...);
@@ -281,12 +290,14 @@ async onToggleTheme(): Promise<void>;   // await themeService.toggleTheme(), cat
 ```
 
 Formulaire profil (Reactive Forms typé) :
+
 ```ts
 form = inject(FormBuilder).nonNullable.group({
   name: ['', [Validators.required, Validators.maxLength(30), noWhitespaceValidator]],
-  avatar: ['', [Validators.required]],   // emoji ou data URL
+  avatar: ['', [Validators.required]], // emoji ou data URL
 });
 ```
+
 `patchValue` depuis `currentUser()` via `effect()` tant que le formulaire est `pristine`.
 
 ---
@@ -294,13 +305,14 @@ form = inject(FormBuilder).nonNullable.group({
 ## 6. Sous-tâches ordonnées
 
 ### 12a — Fondations core
+
 1. **`ConfirmDialog`** : implémentation + `openConfirmDialog` + spec.
 2. **`backup.model.ts` + `backup-validator.ts`** : fonctions pures + spec exhaustive (sans Dexie).
 3. **`UserService`** : `asReadonly`, id réel, `updateUser` robuste, `updateProfile`. Spec.
 4. **`StorageService`** : `DEFAULT_USER`, export enveloppé, import validé (profil par défaut si
    `users` vide), `clearAll` corrigé, `resetToDefaults`, `reloadAll`. Spec fake-indexeddb.
-   *(Dépend de `ThemeService.applyTheme` / `clearStoredTheme` : ajouter ces deux méthodes
-   synchrones dès 12a, sans toucher à `setTheme` / `toggleTheme` qui relèvent de 12b.)*
+   _(Dépend de `ThemeService.applyTheme` / `clearStoredTheme` : ajouter ces deux méthodes
+   synchrones dès 12a, sans toucher à `setTheme` / `toggleTheme` qui relèvent de 12b.)_
 5. **`NotificationService`** : `isSupported`, `permissionState`. Spec (mock `window.Notification`).
 6. **`CategoryService`** : `countActivities`, `deleteWithActivities`. Spec.
 7. **`AvatarService`** : redimensionnement canvas. Spec avec canvas / `createImageBitmap` mockés.
@@ -309,6 +321,7 @@ form = inject(FormBuilder).nonNullable.group({
 > pour `applyTheme` / `clearStoredTheme` (ajouts purs, sans changement de comportement).
 
 ### 12b — Profil, préférences, header
+
 8. **`App`** : `await userService.getUser()` après `initializeDefaults()` (le profil est chargé
    avant tout affichage du header, pas de course au premier lancement).
 9. **`ThemeService`** : `setTheme` / `toggleTheme` async avec persistance profil. Spec.
@@ -322,23 +335,26 @@ form = inject(FormBuilder).nonNullable.group({
     sur le bouton thème (« Passer en thème sombre / clair »).
 
 ### 12c — Catégories, données, dashboard
+
+16bis. **Indicateur de chargement `DataSection`** (ajout post-implémentation 12c, validé par l'humain) :
+`mat-progress-bar` indéterminée + texte « Import en cours… » / « Réinitialisation en cours… »
+pendant import et reset, affichée seulement après ~300 ms ; `aria-live="polite"` sur le texte,
+`aria-busy` sur la section. Le bref passage du header à `account_circle` pendant le reset est
+accepté (fondu prévu à l'étape 13).
 13bis. **`Settings`** (reporté de 12b) : `ngOnInit` → chargements catégories + activités, try/catch →
-    snackbar ; tests « chargements appelés » et « snackbar si échec ».
-14. **`CategoriesSection`** : liste (`mat-list`) avec `CategoryBadge`, nom, nombre d'activités
-    (`activityService.getByCategory(id).length` via `computed`), boutons icône éditer / supprimer
-    (`aria-label="Modifier la catégorie {{ nom }}"`, `"Supprimer la catégorie {{ nom }}"`),
-    bouton « Nouvelle catégorie ». Édition / création via `CategoryDialog` existant.
-    Suppression : `countActivities` → `ConfirmDialog` adapté (§ 7.6) → `deleteWithActivities` →
-    snackbar « Catégorie supprimée » / « Catégorie et N activité(s) supprimées ».
-15. **`DataSection`** : Exporter (`remindme-backup-AAAA-MM-JJ.json` via `Blob` +
-    `URL.createObjectURL` + revoke) ; Importer (`accept="application/json,.json"`, contrôle de taille,
-    `ConfirmDialog`, `importFromJson`, snackbar de succès, snackbar supplémentaire si
-    `defaultProfileCreated`) ; Réinitialiser (`ConfirmDialog` destructif, `resetToDefaults`,
-    try/catch → snackbar d'erreur explicite, car `resetToDefaults` n'est pas atomique et un échec
-    de `initializeDefaults` peut laisser la base vide — décision post-revue 12a).
-16. **Dashboard** : retirer le bouton `edit` de `ActivityGrid` (template, output `editCategory`,
-    styles `.edit-category-btn`), retirer `(editCategory)` et `openEditCategory` de `Dashboard`.
-    **Le FAB d'ajout de catégorie est conservé** (`openAddCategory`, import `CategoryDialog` maintenu).
+snackbar ; tests « chargements appelés » et « snackbar si échec ». 14. **`CategoriesSection`** : liste (`mat-list`) avec `CategoryBadge`, nom, nombre d'activités
+(`activityService.getByCategory(id).length` via `computed`), boutons icône éditer / supprimer
+(`aria-label="Modifier la catégorie {{ nom }}"`, `"Supprimer la catégorie {{ nom }}"`),
+bouton « Nouvelle catégorie ». Édition / création via `CategoryDialog` existant.
+Suppression : `countActivities` → `ConfirmDialog` adapté (§ 7.6) → `deleteWithActivities` →
+snackbar « Catégorie supprimée » / « Catégorie et N activité(s) supprimées ». 15. **`DataSection`** : Exporter (`remindme-backup-AAAA-MM-JJ.json` via `Blob` +
+`URL.createObjectURL` + revoke) ; Importer (`accept="application/json,.json"`, contrôle de taille,
+`ConfirmDialog`, `importFromJson`, snackbar de succès, snackbar supplémentaire si
+`defaultProfileCreated`) ; Réinitialiser (`ConfirmDialog` destructif, `resetToDefaults`,
+try/catch → snackbar d'erreur explicite, car `resetToDefaults` n'est pas atomique et un échec
+de `initializeDefaults` peut laisser la base vide — décision post-revue 12a). 16. **Dashboard** : retirer le bouton `edit` de `ActivityGrid` (template, output `editCategory`,
+styles `.edit-category-btn`), retirer `(editCategory)` et `openEditCategory` de `Dashboard`.
+**Le FAB d'ajout de catégorie est conservé** (`openAddCategory`, import `CategoryDialog` maintenu).
 
 ---
 
@@ -363,12 +379,12 @@ form = inject(FormBuilder).nonNullable.group({
 
 ### 7.2 Reset et suppressions via `ConfirmDialog`
 
-| Action | Titre | Message | Bouton | `destructive` |
-|---|---|---|---|---|
-| Supprimer une catégorie **vide** | « Supprimer la catégorie ? » | « La catégorie « {nom} » sera supprimée. » | « Supprimer » | oui |
-| Supprimer une catégorie **utilisée** | « Supprimer la catégorie et ses activités ? » | « La catégorie « {nom} » contient N activité(s). Elles seront définitivement supprimées avec la catégorie. » | « Tout supprimer » | oui |
-| Importer un fichier | « Remplacer toutes les données ? » | Données actuelles écrasées, conseil d'export préalable | « Importer » | oui |
-| Réinitialiser | « Tout réinitialiser ? » | Activités, catégories, profil et thème réinitialisés ; catégories et profil par défaut recréés ; irréversible | « Réinitialiser » | oui |
+| Action                               | Titre                                         | Message                                                                                                       | Bouton             | `destructive` |
+| ------------------------------------ | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------ | ------------- |
+| Supprimer une catégorie **vide**     | « Supprimer la catégorie ? »                  | « La catégorie « {nom} » sera supprimée. »                                                                    | « Supprimer »      | oui           |
+| Supprimer une catégorie **utilisée** | « Supprimer la catégorie et ses activités ? » | « La catégorie « {nom} » contient N activité(s). Elles seront définitivement supprimées avec la catégorie. »  | « Tout supprimer » | oui           |
+| Importer un fichier                  | « Remplacer toutes les données ? »            | Données actuelles écrasées, conseil d'export préalable                                                        | « Importer »       | oui           |
+| Réinitialiser                        | « Tout réinitialiser ? »                      | Activités, catégories, profil et thème réinitialisés ; catégories et profil par défaut recréés ; irréversible | « Réinitialiser »  | oui           |
 
 Échap / clic hors dialog / « Annuler » → `false` → aucune écriture.
 
@@ -427,9 +443,19 @@ autre erreur → « Erreur lors de l'import, aucune donnée n'a été modifiée.
 ### 7.5 `StorageService.clearAll()` vide aussi `users`
 
 ```ts
-await remindmeDB.transaction('rw', remindmeDB.categories, remindmeDB.activities, remindmeDB.users,
-  async () => { await categories.clear(); await activities.clear(); await users.clear(); });
+await remindmeDB.transaction(
+  'rw',
+  remindmeDB.categories,
+  remindmeDB.activities,
+  remindmeDB.users,
+  async () => {
+    await categories.clear();
+    await activities.clear();
+    await users.clear();
+  }
+);
 ```
+
 - Tout ou rien (aujourd'hui `Promise.all` hors transaction → état partiel possible).
 - `clearAll()` = primitive « base vide ». L'action UI « Réinitialiser » appelle `resetToDefaults()` :
   1. `clearAll()` ;
@@ -506,6 +532,7 @@ await remindmeDB.transaction('rw', remindmeDB.categories, remindmeDB.activities,
 ## 9. Tests attendus
 
 ### 12a
+
 - **ConfirmDialog** : rend titre / message / libellés par défaut et personnalisés ; `confirm()` → `close(true)` ;
   `cancel()` → `close(false)` ; classe destructive ; `openConfirmDialog` résout `false` si
   `afterClosed` émet `undefined` (Échap) ; focus initial sur Annuler.
@@ -535,6 +562,7 @@ await remindmeDB.transaction('rw', remindmeDB.categories, remindmeDB.activities,
 - **AvatarService** : type refusé, > 2 Mo refusé, succès → `data:image/…` (canvas mocké), décodage en échec → message FR.
 
 ### 12b
+
 - **App** : `getUser()` appelé après `initializeDefaults()`.
 - **ThemeService** : `setTheme` applique la classe, écrit `localStorage` **et** `User.theme` en base ;
   `toggleTheme` inverse et persiste ; erreur Dexie propagée (thème visuel quand même appliqué).
@@ -551,6 +579,7 @@ await remindmeDB.transaction('rw', remindmeDB.categories, remindmeDB.activities,
   erreur → snackbar.
 
 ### 12c
+
 - **CategoriesSection** : liste avec compteurs ; éditer ouvre `CategoryDialog` avec la catégorie ;
   « Nouvelle catégorie » ouvre `CategoryDialog` vide ; catégorie vide + confirm `true` →
   `deleteWithActivities` ; **catégorie avec N activités → message du `ConfirmDialog` contient N** ;
@@ -567,22 +596,22 @@ await remindmeDB.transaction('rw', remindmeDB.categories, remindmeDB.activities,
 
 ## 10. Risques
 
-| Risque | Mitigation |
-|---|---|
-| Id utilisateur codé en dur (`1`) → profil introuvable après reset / import | `getUser()` lit le premier user et mémorise son id (§ 5.4) |
-| Écriture profil du thème qui échoue | Thème visuel appliqué quand même ; erreur remontée et affichée par l'appelant |
-| `toggleTheme` devient async → appel non attendu ailleurs | Seul appelant : `Header`, modifié en 12b (`onToggleTheme`) ; grep de contrôle à l'implémentation |
-| Course au premier lancement (header lit le profil avant sa création) | `getUser()` dans `App.ngOnInit` **après** `initializeDefaults()` ; fallback `account_circle` |
-| Import partiel en cas d'erreur | Validation complète avant écriture + transaction Dexie (rollback) |
-| Suppression en cascade involontaire | `ConfirmDialog` destructif affichant le nombre d'activités, focus initial sur « Annuler » |
-| Signaux désynchronisés après cascade | Mise à jour `categories` + `activityService.loadAll()` après commit, testé |
-| Ancien fichier d'export rejeté | Format legacy accepté explicitement, testé |
-| Avatar trop lourd | Redimensionnement 128 px + plafond de longueur, revérifié à l'import |
-| `mat-slide-toggle` qui reste « on » après refus | Reset explicite `event.source.checked` (§ 7.1) |
-| jsdom sans canvas / `createImageBitmap` / `Notification` | Mocks locaux aux specs concernées |
-| `CategorySidebar` mute `categoryService.categories.set(...)` | `CategoryService` / `ActivityService` **non** passés en `asReadonly` (reporté en étape 16) |
-| Contraste du bouton destructif | Tokens M3 `--mat-sys-error` / `--mat-sys-on-error` |
-| API dépréciées | Pas de `@angular/animations`, `NgZone`, `ChangeDetectionStrategy` ; `input()` / `output()` pour les nouveaux composants ; `matButton="…"` dans le nouveau code |
+| Risque                                                                     | Mitigation                                                                                                                                                     |
+| -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Id utilisateur codé en dur (`1`) → profil introuvable après reset / import | `getUser()` lit le premier user et mémorise son id (§ 5.4)                                                                                                     |
+| Écriture profil du thème qui échoue                                        | Thème visuel appliqué quand même ; erreur remontée et affichée par l'appelant                                                                                  |
+| `toggleTheme` devient async → appel non attendu ailleurs                   | Seul appelant : `Header`, modifié en 12b (`onToggleTheme`) ; grep de contrôle à l'implémentation                                                               |
+| Course au premier lancement (header lit le profil avant sa création)       | `getUser()` dans `App.ngOnInit` **après** `initializeDefaults()` ; fallback `account_circle`                                                                   |
+| Import partiel en cas d'erreur                                             | Validation complète avant écriture + transaction Dexie (rollback)                                                                                              |
+| Suppression en cascade involontaire                                        | `ConfirmDialog` destructif affichant le nombre d'activités, focus initial sur « Annuler »                                                                      |
+| Signaux désynchronisés après cascade                                       | Mise à jour `categories` + `activityService.loadAll()` après commit, testé                                                                                     |
+| Ancien fichier d'export rejeté                                             | Format legacy accepté explicitement, testé                                                                                                                     |
+| Avatar trop lourd                                                          | Redimensionnement 128 px + plafond de longueur, revérifié à l'import                                                                                           |
+| `mat-slide-toggle` qui reste « on » après refus                            | Reset explicite `event.source.checked` (§ 7.1)                                                                                                                 |
+| jsdom sans canvas / `createImageBitmap` / `Notification`                   | Mocks locaux aux specs concernées                                                                                                                              |
+| `CategorySidebar` mute `categoryService.categories.set(...)`               | `CategoryService` / `ActivityService` **non** passés en `asReadonly` (reporté en étape 16)                                                                     |
+| Contraste du bouton destructif                                             | Tokens M3 `--mat-sys-error` / `--mat-sys-on-error`                                                                                                             |
+| API dépréciées                                                             | Pas de `@angular/animations`, `NgZone`, `ChangeDetectionStrategy` ; `input()` / `output()` pour les nouveaux composants ; `matButton="…"` dans le nouveau code |
 
 ---
 

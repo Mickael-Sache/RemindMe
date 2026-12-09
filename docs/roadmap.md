@@ -90,6 +90,7 @@
 
 - [ ] Mettre à message sur le dashboard quand aucune activité n'a été créer avec rappel du bouton d'ajout d'une activité
 - [ ] Colorisation dans le calendrier par catégorie pour les activités affichés (rappel vis à vis du calendrier)
+- [ ] `CategoryDialog` : rendre visible l'icône sélectionnée dans le sélecteur d'icônes (aujourd'hui seul le halo du clic s'affiche, aucun état sélectionné identifiable, ni en thème clair ni en sombre)
 
 ---
 

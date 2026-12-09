@@ -7,8 +7,9 @@
 > l'implementer (§ 12.4). **Ajout à 13c** : animation du bouton de bascule de thème (D20,
 > tâche 11 bis, § 6.9) — **validée par l'humain**, animation au chargement de l'application
 > incluse (D21). **Ajout à 13c** : espacement entre la liste « Mes catégories » et le bouton
-> « Nouvelle catégorie » dans Paramètres (D22, tâche 9 ter, § 6.10) — **décision actée, validée
-> par l'humain**. **Aucune question ouverte avant 13c.** 13c et 13d prêtes pour l'implémentation.
+> « Nouvelle catégorie » dans Paramètres (D22, tâche 9 ter, § 6.10) — **corrigé par D23** (validée
+> par l'humain) après test live : la marge de D22 était annulée par Material (§ 12.5). Une question
+> ouverte (Q1, cas « Aucune catégorie ») n'empêche pas l'implémentation de 13c et 13d.
 > Plan rédigé par `angular-planner`.
 > Base : Angular 22.0, Material 22.0 (M3), app zoneless, OnPush par défaut,
 > `@angular/animations` **non installé**. Branche : `feature/etape-13`.
@@ -31,13 +32,13 @@ API via le router.
 ## 2. Découpage en sous-étapes
 
 Découpage validé par l'humain (D8), complété par 13d (D14), par la bascule de thème (D20) et par
-l'espacement de la section « Mes catégories » (D22) :
+l'espacement de la section « Mes catégories » (D22, corrigé par D23) :
 
 | Sous-étape | Contenu | Fichiers (hors specs) | État |
 | --- | --- | --- | --- |
 | **13a — Socle motion & préférence d'accessibilité** | `_motion.scss` (tokens, keyframes, garde-fou), `MotionService`, champ `User.reduceMotion`, validateur, toggle dans Préférences, `MATERIAL_ANIMATIONS` | 9 | Implémentée, revue OK, passe mineure (§ 12) |
 | **13b — Transitions globales** | Route (tâche 6), modales de formulaire 250 ms (tâche 7), avatar du header (tâche 8) | 8 | Implémentée, revue ; écarts validés (D19, § 12.3) ; correction reviewer à appliquer (§ 12.4) |
-| **13c — Micro-interactions des cards et du header** | Stagger des catégories (tâche 9), espacement sous le titre des cards (tâche 9 bis, D18), **espacement liste → bouton « Nouvelle catégorie » dans Paramètres (tâche 9 ter, D22)**, « marquer comme fait » (tâche 10), entrée backlog calendrier (tâche 11), **bascule de l'icône de thème du header (tâche 11 bis, D20)** | 8 + backlog | Validée (D12, D13, D18, D20, D21, D22), à implémenter |
+| **13c — Micro-interactions des cards et du header** | Stagger des catégories (tâche 9), espacement sous le titre des cards (tâche 9 bis, D18), **espacement liste → bouton « Nouvelle catégorie » dans Paramètres (tâche 9 ter, D22 corrigé par D23)**, « marquer comme fait » (tâche 10), entrée backlog calendrier (tâche 11), **bascule de l'icône de thème du header (tâche 11 bis, D20)** | 8 + backlog | Validée (D12, D13, D18, D20, D21, D22, D23), en cours d'implémentation |
 | **13d — Réorganisation des catégories** | Mode « Réorganiser » de `CategorySidebar` : apparition des contrôles, échange de position, changement d'état actif / estompé, `aria-label` des boutons ↑ / ↓ (tâches 12 à 15) | 4 | Validée (D14 à D16), à implémenter |
 
 Chaque sous-étape fait un cycle implementer → test-writer → reviewer, passe la définition de
@@ -60,9 +61,11 @@ et un état de composant supplémentaire.
 | `User` / `backup-validator` / `MotionService` | Faits en 13a | — |
 | `MainLayout` | `<main class="layout-content">` contient le `router-outlet` ; `flex: 1`, `overflow-y: auto` → **taille identique sur toutes les pages** | Cible idéale d'un `view-transition-name` (pas de morphing de taille du groupe) ; règle posée depuis `_motion.scss`, aucun fichier de `MainLayout` modifié |
 | Material 22 | Dialog : `transform: scale(0.8)` → `.mdc-dialog--open … { transform: none }`, durée inline `--mat-dialog-transition-duration` = `enterAnimationDuration` à l'ouverture (150 ms par défaut), `exitAnimationDuration` à la fermeture (75 ms par défaut) ; la modale est retirée du DOM à la fin de la durée de sortie | Modales de formulaire à 250 ms via la config d'ouverture ; **ne pas** surcharger la durée de transition en CSS (§ 12.4) |
+| Material 22 — `MatCard` | `.mat-mdc-card-content > :last-child:not(.mat-mdc-card-footer) { margin-bottom: 0 }` (spécificité 0,3,0) : la **marge basse du dernier enfant** d'un `mat-card-content` est toujours annulée, y compris depuis un style de composant encapsulé ; `.mat-mdc-card-content:last-child { padding-bottom: 16px }` ne s'applique que si le contenu est le dernier enfant de la card | Un écart contenu → `mat-card-actions` se règle par un **padding**, jamais par une marge sur le dernier enfant (D23, § 6.10) |
 | Modales de formulaire | 7 appels : `dashboard.ts` (4), `calendar.ts` (1), `categories-section.ts` (2), tous `{ data, width: '480px' }` | Ajouter `...FORM_DIALOG_ANIMATION` à chaque appel |
 | `ActivityGrid` | `@for (category …; track category.id)` sur `mat-card.category-card` ; `mat-card-header` sans surcharge : padding Material `16px 16px 0` puis `mat-card-content` à `padding-top: 0` → **la première `app-activity-card` touche le titre** (« Voiture 1 ») | Classe d'entrée + `[style.--stagger-index]` ; espacement sous le titre (D18, § 6.6) |
-| `CategoriesSection` (Paramètres > « Mes catégories ») | `mat-card-content` contient soit `<p class="empty">` (`margin: 1rem 0`), soit un `<mat-list>` sans surcharge (padding MDC `8px 0`) ; `mat-card-actions` surchargé à `padding: 0 1rem 1rem` → **aucun padding haut**. Seuls ~8 px (padding bas de la liste) séparent la dernière catégorie (ex. « Admin ») du bouton « Nouvelle catégorie », contre 16 px dans le cas « liste vide ». Aucune media query dans `features/settings` | Marge basse sur `mat-list` uniquement (D22, § 6.10) : le cas vide n'est pas touché |
+| `CategoriesSection` (Paramètres > « Mes catégories ») | `mat-card-content` contient soit `<p class="empty">` (`margin: 1rem 0`), soit un `<mat-list>` (padding MDC `8px 0`), **dernier enfant** dans les deux cas → leur marge basse est annulée par Material ; `mat-card-content` sans padding bas (suivi de `mat-card-actions`) ; `mat-card-actions` surchargé à `padding: 0 1rem 1rem` → **aucun padding haut**. Écart réel avant « Nouvelle catégorie » : 8 px (padding de la liste) avec des catégories, **0** dans le cas vide. La marge `0.5rem` posée par D22 est sans effet (§ 12.5). Aucune media query dans `features/settings` | Padding bas de `mat-list` à 1rem (D23, § 6.10) ; cas vide hors périmètre (Q1) |
+| `DataSection` (Paramètres > « Données ») — référence visuelle de D23 | Texte et boutons dans le **même** `mat-card-content` ; `.hint { margin: 0 0 1rem }` n'est pas le dernier enfant (suivi de `.buttons` et `.status`) → 16 px entre le bas du texte et le haut des boutons ; pas de `mat-card-actions` | Écart cible de la section « Mes catégories » : 16 px |
 | `ActivityCard` (shared) | `@Input() activity` ; objet remplacé immuablement par `markAsDone` / `undoMarkAsDone`. Le dashboard ne trie pas les activités (`filter` seulement) → la card **n'est pas déplacée** dans le DOM après « Fait ». `:host { margin-bottom: 0.5rem }` entre deux activités | Détection dans `ngOnChanges` ; l'animation n'est pas interrompue par un déplacement |
 | `Header` — avatar | `@switch (avatarKind())` : `img` / emoji / `mat-icon account_circle`. Changement image → image ou emoji → emoji : **même nœud réutilisé**, seul `src` / le texte change → aucune animation possible sans recréation | `@for` à un élément tracké par la valeur de l'avatar (§ 6.5) — fait en 13b |
 | `Header` — bascule de thème | Bouton `mat-icon-button` (`(click)="onToggleTheme()"`, `aria-label` dynamique « Passer en thème sombre » / « Passer en thème clair ») ; `<mat-icon>` unique dont **seul le texte** change (`dark_mode` ↔ `light_mode`) → même nœud, **aucune animation** aujourd'hui. `ThemeService.toggleTheme()` applique le thème (signal `currentTheme` + classe) **immédiatement**, puis persiste dans le profil | Même technique que l'avatar : `@for` à un élément tracké par le nom de l'icône + classe statique (§ 6.9). Changement d'icône synchrone au clic → animation immédiate, indépendante de l'écriture Dexie |
@@ -75,8 +78,9 @@ utilisent une échelle en `rem` récurrente : 0.25 / 0.4 / 0.5 / **0.75** / 1 / 
 titre → contenu vaut déjà **0.75rem** ailleurs (`category-sidebar.scss` : `.sidebar-header`
 `margin-bottom: 0.75rem` ; `day-activities-panel.scss` : `margin-bottom: 0.75rem`). Dans la page
 Paramètres, l'écart de référence entre blocs d'une section est **1rem** (`padding-top: 1rem` du
-contenu de `data-section`, `preferences-section`, `profile-section` ; `.empty` de
-`categories-section` à `margin: 1rem 0` ; padding latéral / bas de `mat-card-actions` à 1rem).
+contenu de `data-section`, `preferences-section`, `profile-section` ; `.hint` → boutons de
+`data-section` ; marge haute de `.empty` de `categories-section` — sa marge basse est annulée par
+Material, cf. ci-dessus ; padding latéral / bas de `mat-card-actions` à 1rem).
 
 ---
 
@@ -146,8 +150,9 @@ categories-section.
 - `src/app/features/dashboard/components/activity-grid/activity-grid.html`
 - `src/app/features/dashboard/components/activity-grid/activity-grid.scss` — espacement sous le
   titre de la card de catégorie (D18, § 6.6).
-- `src/app/features/settings/components/categories-section/categories-section.scss` — marge basse
-  de la liste des catégories, avant le bouton « Nouvelle catégorie » (D22, tâche 9 ter, § 6.10).
+- `src/app/features/settings/components/categories-section/categories-section.scss` — **padding**
+  bas de la liste des catégories à 1rem, avant le bouton « Nouvelle catégorie » (D23, tâche 9 ter,
+  § 6.10) ; remplace le `margin-bottom: 0.5rem` de D22, inefficace (§ 12.5).
   `categories-section.html` **non modifié**.
 - `src/app/shared/components/activity-card/activity-card.ts`
 - `src/app/shared/components/activity-card/activity-card.html`
@@ -694,61 +699,95 @@ readonly themeIconKeys = computed(() => [
   autre thème) : l'icône change réellement → l'animation joue, ce qui est cohérent (rien de
   parasite si le thème ne change pas : même clé, nœud conservé).
 
-### 6.10 Espacement liste → bouton « Nouvelle catégorie » (13c, tâche 9 ter) — validé (D22)
+### 6.10 Espacement liste → bouton « Nouvelle catégorie » (13c, tâche 9 ter) — validé (D22, corrigé D23)
 
 Composant : `CategoriesSection`
 (`src/app/features/settings/components/categories-section/`), section « Mes catégories » de
 Paramètres. Correction visuelle hors animation, rattachée à 13c comme D18 (même nature : espacement
 d'une card, aucune logique).
 
-**Constat** (règle en cause) — dans `categories-section.scss` :
+**Retour de test live (D23)** — la correction de D22 (`mat-list { margin-bottom: 0.5rem; }`) est
+implémentée mais **sans effet** : le bouton « Nouvelle catégorie » reste collé à la dernière
+catégorie (ex. « Admin », ligne secondaire « Aucune activité »). Référence visuelle demandée par
+l'humain : la card « Données » juste en dessous, 1rem entre le texte et les boutons.
 
-```scss
-mat-card-actions {
-  padding: 0 1rem 1rem; // aucun padding haut
+**Diagnostic (cause réelle)** — styles de `MatCard` (Material 22, `@angular/material/fesm2022/card.mjs`) :
+
+```css
+.mat-mdc-card-content > :last-child:not(.mat-mdc-card-footer) {
+  margin-bottom: 0;
 }
 ```
 
-Le seul écart entre la dernière `mat-list-item` (ex. « Admin ») et le bouton « Nouvelle
-catégorie » est le padding bas par défaut de la liste MDC (`8px`) ; `mat-card-content` n'ajoute
-rien en bas (il n'est pas le dernier enfant de la card). Le bouton outlined paraît donc collé à la
-liste. Dans le cas « liste vide », `<p class="empty">` a `margin: 1rem 0` → 16 px avant le bouton,
-écart déjà correct.
+- `<mat-list>` est le **dernier enfant** de `mat-card-content` (les commentaires d'ancrage du
+  `@if` ne comptent pas) → sa marge basse est remise à 0.
+- Spécificité : (0,3,0) — une classe + `:last-child` + `:not(.classe)` — contre (0,1,1) pour le
+  sélecteur encapsulé `mat-list[_ngcontent-…]` → la règle Material gagne, quel que soit l'ordre
+  des feuilles. Le plan D22 affirmait « pas de conflit de spécificité » en ne regardant que les
+  styles de la liste (`.mdc-list`), pas ceux de la card : erreur d'analyse (§ 12.5).
+- Ce n'est **pas** un margin collapse : `mat-card` est un flex en colonne, `mat-card-content` est
+  un élément flex (contexte de formatage propre) ; la marge n'est pas fusionnée, elle est annulée.
+- Écart réel restant entre la dernière `mat-list-item` et le bouton : padding bas MDC de la liste
+  (`.mdc-list { padding: 8px 0 }`) + 0 (`mat-card-content` n'a pas de padding bas : la règle
+  Material `:last-child { padding-bottom: 16px }` ne s'applique pas, `mat-card-actions` le suit)
+  + 0 (`mat-card-actions` surchargé à `padding: 0 1rem 1rem`, sans padding haut) = **8 px**,
+  inchangé depuis avant D22.
+- **Effet de bord découvert** : la même règle annule la marge basse de `<p class="empty">`
+  (`.empty[_ngcontent-…]` = (0,2,0) < (0,3,0)). Dans le cas « Aucune catégorie », l'écart réel
+  avant le bouton est donc **0**, et non 16 px comme l'affirmait D22. Non traité ici (consigne :
+  cas vide sans impact) → question ouverte **Q1**.
 
-**Correction** — ajout dans `categories-section.scss` (le `.html` n'est **pas** modifié) :
+**Référence « Données »** (`data-section.html` / `.scss`) — texte et boutons sont dans le **même**
+`mat-card-content` ; `.hint { margin: 0 0 1rem }` n'est **pas** le dernier enfant (suivi de
+`.buttons` et `.status`) → la marge est conservée : **16 px** entre le bas de la boîte du texte et
+le haut des boutons. Pas de `mat-card-actions` dans cette section : sa structure n'est pas
+transposable telle quelle (déplacer le bouton dans `mat-card-content` modifierait le `.html`).
+
+**Correction (D23)** — dans `categories-section.scss`, **remplacer** le bloc
+`mat-list { margin-bottom: 0.5rem; }` et son commentaire (lignes 21 à 25 actuelles) par :
 
 ```scss
-// Écart dernière catégorie → bouton « Nouvelle catégorie » : 0.5rem + padding bas de la liste
-// (8px) = 1rem, comme le cas « Aucune catégorie » (.empty) et les autres sections de Paramètres.
+// Écart dernière catégorie → bouton « Nouvelle catégorie » = 1rem, comme .hint → boutons (Données).
+// Padding et non marge : Material annule la marge basse du dernier enfant de mat-card-content
+// (.mat-mdc-card-content > :last-child, spécificité 0,3,0). Remplace le padding bas MDC (8px).
 mat-list {
-  margin-bottom: 0.5rem;
+  padding-bottom: 1rem;
 }
 ```
 
-- **Valeur 0.5rem** (écart total rendu ≈ **1rem**, 16 px) plutôt que 0.75rem :
-  - D18 (0.75rem) règle un écart **titre → contenu** ; ici l'écart est **contenu → action** d'une
-    section de Paramètres, dont la référence sur la page est **1rem** (`.empty` à `margin: 1rem 0`,
-    `padding-top: 1rem` du contenu des sections Données / Préférences / Profil, padding latéral et
-    bas de `mat-card-actions` à 1rem — § 3).
-  - Avec 0.5rem, l'écart avant le bouton est **identique** que la liste soit remplie ou vide : pas
-    de saut de mise en page quand on crée la première catégorie ou qu'on supprime la dernière.
-  - 0.75rem donnerait 20 px, valeur absente de la page ; 1rem donnerait 24 px, plus que l'écart
-    titre → contenu de la section, ce qui détacherait trop le bouton de la liste qu'il alimente.
-- **`margin-bottom` sur `mat-list`** plutôt que `padding-top` sur `mat-card-actions` : la liste
-  n'existe que dans la branche `@else` → **le cas « liste vide » est inchangé par construction**
-  (un `padding-top` sur les actions aurait porté l'écart vide à 1.5rem).
-- **Sans `::ng-deep` ni `!important`** : `mat-list` est un élément du template de
-  `CategoriesSection`, le sélecteur encapsulé `mat-list[_ngcontent-…]` le cible directement.
-  Material ne pose aucune marge sur `.mat-mdc-list-base` / `.mdc-list` (seulement un padding) :
-  pas de conflit de spécificité. Le padding MDC de la liste n'est pas touché.
-- **Mobile** : aucune media query dans `features/settings` ; la card occupe toute la largeur, la
-  liste et le bouton gardent le même empilement vertical → même valeur, sans effet de bord
-  (vérifié visuellement < 768 px). Les reprises mobiles de Paramètres relèvent de l'étape 14.
-- **Accessibilité** : purement visuel ; ordre DOM, focus et zones de clic inchangés. Thèmes clair
-  et sombre : espacement indépendant des couleurs (vérification visuelle quand même, § 10).
-- À l'implémentation, contrôler dans DevTools que le padding bas de la liste vaut bien 8 px en
-  Material 22 ; s'il diffère, ajuster `margin-bottom` pour conserver un écart total de **1rem**
-  (même valeur que le cas vide), et le signaler dans le résumé.
+- **Padding** : non concerné par la règle Material (qui ne touche que `margin-bottom`) ;
+  `mat-list[_ngcontent-…]` (0,1,1) l'emporte sur `.mdc-list { padding: 8px 0 }` (0,1,0) → padding
+  bas = 16 px (il **remplace** les 8 px MDC, il ne s'y ajoute pas) ; padding haut MDC (8 px)
+  inchangé.
+- **Écart rendu** : bas de la dernière `mat-list-item` → haut du bouton = **16 px exactement**
+  (padding bas de la liste ; ni `mat-card-content` ni `mat-card-actions` n'ajoutent d'espace entre
+  les deux ; le bouton est en haut de `mat-card-actions`, son contenu de 40 px + padding bas de
+  16 px dépassant le `min-height` de 52 px). Même construction que Données : une boîte de contenu
+  suivie de 1rem, puis le bouton. Écart doublé par rapport à l'état actuel (8 → 16 px).
+- **Texte « Aucune activité »** : ligne secondaire d'un item MDC à deux lignes de hauteur fixe
+  (64 px) ; quelques pixels (≈ 4 à 8 px selon la police) séparent le bas du texte du bas de l'item,
+  comme la demi-interligne sous le texte de `.hint` dans Données. L'écart perçu texte → bouton est
+  donc ≈ 1rem, du même ordre que dans Données. Valeur 1rem plutôt que 0.75rem : l'écart actuel
+  (8 px) est jugé « collé » ; 0.75rem ne l'augmenterait que de 4 px, sans garantie de différence
+  perceptible.
+- **Fichiers** : `categories-section.scss` seul. `.html` non modifié ; règles `.empty` et
+  `mat-card-actions` non modifiées.
+- **Cas « liste vide »** : `mat-list` absent → **aucun changement** par construction (écart
+  toujours 0 aujourd'hui, cf. Q1).
+- **Sans `::ng-deep` ni `!important`** ; encapsulation émulée → aucune autre `mat-list` de l'app
+  touchée.
+- **Mobile** : aucune media query dans `features/settings` ; même empilement vertical → même
+  valeur, sans effet de bord. Les reprises mobiles de Paramètres relèvent de l'étape 14.
+- **Accessibilité** : purement visuel ; ordre DOM, focus, zones de clic et state layer des items
+  inchangés (le padding est sous le dernier item, hors des items). Thèmes clair et sombre :
+  espacement indépendant des couleurs (vérification visuelle quand même, § 10).
+- **Contrôle DevTools obligatoire** à l'implémentation (le premier essai a échoué faute de
+  vérification dans le navigateur) : (1) styles calculés de `mat-list` : `padding-bottom: 16px` ;
+  (2) distance bas de la dernière `mat-list-item` → haut du bouton « Nouvelle catégorie »
+  (border-box) = **16 px** ; (3) dans Données, bas de `.hint` → haut du bouton « Exporter » =
+  **16 px**. Valeurs mesurées reportées dans le résumé de l'implementer. Si (2) ≠ 16 px, identifier
+  la règle en cause dans l'onglet Computed / Styles avant tout ajustement, toujours sans
+  `::ng-deep` ni `!important`, et le signaler.
 
 ---
 
@@ -781,11 +820,15 @@ mat-list {
 9 bis. Espacement sous le titre des cards de catégorie : `padding-bottom: 0.75rem` sur
    `.category-card mat-card-header` dans `activity-grid.scss` (D18). Indépendant des animations,
    testable seul en visuel.
-9 ter. Espacement liste → bouton « Nouvelle catégorie » dans Paramètres > « Mes catégories » :
-   `mat-list { margin-bottom: 0.5rem; }` dans `categories-section.scss` (D22, § 6.10), écart total
-   ≈ 1rem. Indépendant des animations et des tâches 9 / 9 bis, testable seul en visuel. Vérif :
-   liste remplie → écart net entre la dernière catégorie et le bouton, égal à celui du cas « Aucune
-   catégorie » ; cas vide inchangé ; clair / sombre ; desktop et mobile < 768 px.
+9 ter. Espacement liste → bouton « Nouvelle catégorie » dans Paramètres > « Mes catégories »
+   (D23, § 6.10) : dans `categories-section.scss`, remplacer `mat-list { margin-bottom: 0.5rem; }`
+   (D22, annulé par Material, § 12.5) et son commentaire par `mat-list { padding-bottom: 1rem; }`
+   avec le commentaire du § 6.10. Seul fichier touché ; indépendant des animations et des
+   tâches 9 / 9 bis, testable seul en visuel. Vérif DevTools : `padding-bottom` calculé de
+   `mat-list` = 16 px ; bas de la dernière `mat-list-item` → haut du bouton = 16 px, égal à
+   `.hint` → « Exporter » dans Données ; à l'œil, « Aucune activité » (ou la dernière ligne) et le
+   bouton nettement séparés, comme dans la card Données ; cas « Aucune catégorie » inchangé ;
+   clair / sombre ; desktop et mobile < 768 px.
 10. « Marquer comme fait » (halo + pulse + coche) : Fait → animation ; Annuler → retour sans
     animation ; re-Fait → rejoue. Supprimer `rm-card-pulse`.
 11. Entrée backlog calendrier.
@@ -847,10 +890,12 @@ Pas de test unitaire de `withViewTransitions` (jsdom) : vérification manuelle.
 `--stagger-index` = son index. L'espacement sous le titre (D18) est purement visuel : pas de test
 unitaire (jsdom ne calcule pas les styles de mise en page).
 
-**`categories-section.spec.ts` (13c, tâche 9 ter)** — espacement liste → bouton (D22) purement
-visuel : **pas de nouveau test** (jsdom ne calcule pas la mise en page). Le `.html` n'étant pas
-modifié, les tests existants (liste, état vide « Aucune catégorie », boutons Modifier / Supprimer,
-« Nouvelle catégorie », config de `dialog.open`) doivent rester verts sans changement.
+**`categories-section.spec.ts` (13c, tâche 9 ter)** — espacement liste → bouton (D23) purement
+visuel : **pas de nouveau test** (jsdom ne calcule ni la cascade Material ni la mise en page : c'est
+précisément ce qui a masqué l'échec de D22 ; la preuve est la mesure DevTools du § 6.10). Le
+`.html` n'étant pas modifié, les tests existants (liste, état vide « Aucune catégorie », boutons
+Modifier / Supprimer, « Nouvelle catégorie », config de `dialog.open`) doivent rester verts sans
+changement.
 
 **`header.spec.ts` — bascule de thème (13c, tâche 11 bis)** — `ThemeService` déjà mocké
 (`currentTheme` signal, `toggleTheme`). On teste l'état (nœud, classe, texte, attributs), jamais
@@ -906,7 +951,9 @@ l'animation visuelle :
 | View transition + stagger cumulés au retour sur le dashboard | Accepté tel quel (D13) |
 | `scale(1.04)` + halo rognés par un `overflow` parent | Vérif visuelle ; réduire à 1.02 / retirer le halo si rognage |
 | Espacement sous le titre : surcharge du padding Material de `mat-card-header` | Sélecteur encapsulé plus spécifique que `.mat-mdc-card-header`, sans `::ng-deep` ni `!important` ; écart plus grand à l'état vide (1.5rem) à valider visuellement |
-| Espacement liste → « Nouvelle catégorie » (D22) : écart total dépendant du padding MDC de la liste (8 px supposés) | Contrôle DevTools à l'implémentation, ajustement pour garder 1rem au total ; marge sur `mat-list` seulement → cas vide non touché ; sélecteur encapsulé, sans `::ng-deep` ni `!important` |
+| Espacement liste → « Nouvelle catégorie » : règle Material `.mat-mdc-card-content > :last-child:not(.mat-mdc-card-footer) { margin-bottom: 0 }` (0,3,0) qui annule toute marge basse du dernier enfant (cause de l'échec de D22, § 12.5) | D23 : **padding** bas de `mat-list` (non concerné par la règle, et plus spécifique que `.mdc-list`) ; contrôle DevTools obligatoire avec valeurs mesurées (§ 6.10) ; aucun test jsdom ne peut le prouver ; sans `::ng-deep` ni `!important` |
+| Espacement liste → « Nouvelle catégorie » : écart perçu jugé trop grand une fois la correction visible | Repli : `padding-bottom: 0.75rem` sur `mat-list` (même fichier, même règle), à décider par l'humain à la vérification visuelle |
+| Cas « Aucune catégorie » : marge basse de `.empty` annulée par la même règle Material (écart réel 0 avant le bouton) | Hors périmètre de D23 (consigne : cas vide sans impact) ; Q1 |
 | Icône de thème : animation au premier rendu (chargement de l'app) | Comportement identique à l'avatar ; accepté par l'humain (D21) |
 | Icône de thème : rotation débordant du bouton rond (coins de l'icône pendant la rotation) | Icône 24 px carrée dans un bouton de 40–48 px : la diagonale (~34 px) reste dans le bouton ; vérif visuelle |
 | Icône de thème : clics très rapides répétés | Chaque clic change la clé → nouveau nœud, l'animation repart de zéro : pas d'état bloqué ; acceptable |
@@ -955,12 +1002,19 @@ l'animation visuelle :
       sombre**, en **desktop** (grille multi-colonnes) et en **mobile** (< 768 px, DevTools mode
       appareil) ; card sans activité : « Aucune activité » correctement espacé ; aucune autre card
       Material de l'app modifiée.
-- [ ] Paramètres > « Mes catégories » (D22) : la dernière catégorie de la liste (ex. « Admin ») et
-      le bouton « Nouvelle catégorie » sont **nettement séparés (≈ 1rem)**, le bouton n'est plus
-      collé à la liste ; écart identique à celui du cas « Aucune catégorie », qui est **inchangé**.
-      Vérification visuelle en thème **clair et sombre**, en **desktop** et en **mobile**
-      (< 768 px, DevTools mode appareil) ; aucune autre section de Paramètres ni aucune autre
-      `mat-list` de l'app modifiée ; ni `::ng-deep` ni `!important` ajoutés.
+- [ ] Paramètres > « Mes catégories » (D23) : `categories-section.scss` ne contient plus
+      `margin-bottom` sur `mat-list` mais `mat-list { padding-bottom: 1rem; }` ; **mesure
+      DevTools** : `padding-bottom` calculé de `mat-list` = 16 px, et bas de la dernière
+      `mat-list-item` (ex. « Admin ») → haut du bouton « Nouvelle catégorie » = **16 px**,
+      **identique** à l'écart bas de `.hint` → haut du bouton « Exporter » de la card « Données »
+      (16 px) ; valeurs reportées dans le résumé de l'implementer.
+- [ ] Paramètres > « Mes catégories » (D23), à l'œil : le texte « Aucune activité » de la dernière
+      catégorie et le bouton « Nouvelle catégorie » sont **nettement séparés (≈ 1rem)**, de façon
+      comparable au texte et aux boutons de la card « Données » ; le bouton n'est plus collé à la
+      liste. Cas « Aucune catégorie » **inchangé** (Q1). Vérification en thème **clair et sombre**,
+      en **desktop** et en **mobile** (< 768 px, DevTools mode appareil) ; `.html` non modifié ;
+      aucune autre section de Paramètres ni aucune autre `mat-list` de l'app modifiée ; ni
+      `::ng-deep` ni `!important` ajoutés.
 - [ ] « Fait » sur le dashboard : **halo vert, pulse de la card et coche qui « pop » visibles sans
       ralentir l'animation** ; bouton qui s'estompe vers « Réalisé » ; rien au chargement pour les
       activités déjà faites ; « Annuler » puis « Fait » rejoue l'animation.
@@ -993,8 +1047,8 @@ l'animation visuelle :
 - [ ] Sous réduction (système **ou** préférence) : aucune animation ajoutée par l'étape, aucun
       élément ne reste invisible ou bloqué.
 - [ ] Thèmes clair et sombre vérifiés (halo vert lisible, icône de thème contrastée dans les deux,
-      espacements D18 / D22 corrects dans les deux).
-- [ ] Aucun `::ng-deep` ni `!important` ajouté par l'étape (espacements D18 et D22 compris).
+      espacements D18 / D23 corrects dans les deux).
+- [ ] Aucun `::ng-deep` ni `!important` ajouté par l'étape (espacements D18 et D23 compris).
 - [ ] Aucune dépendance npm ajoutée ; `@angular/animations` toujours absent.
 - [ ] `ng lint` 0 erreur, `ng test` vert, build prod OK, Prettier check OK.
 
@@ -1046,15 +1100,30 @@ l'animation visuelle :
 - **D21** (ex-Q1, actée par l'humain) Premier rendu : l'icône de thème joue son animation au
   chargement de l'application, comme l'avatar depuis 13b. Classe statique conservée ; pas de
   signal « premier rendu passé » ni d'`afterNextRender` dans `Header`.
-- **D22** (**actée, validée par l'humain**) Espacement entre la dernière catégorie et le bouton
-  « Nouvelle catégorie » dans Paramètres > « Mes catégories » : `mat-list { margin-bottom: 0.5rem; }`
-  dans `categories-section.scss` (écart total ≈ 1rem, aligné sur le cas « Aucune catégorie » et les
-  autres sections de Paramètres) ; `.html` inchangé, cas vide et mobile sans impact ; intégré à 13c
-  (tâche 9 ter, § 6.10), dans la continuité de D18.
+- **D22** (actée, validée par l'humain — **remplacée par D23**) Espacement entre la dernière
+  catégorie et le bouton « Nouvelle catégorie » dans Paramètres > « Mes catégories » :
+  `mat-list { margin-bottom: 0.5rem; }` dans `categories-section.scss`. Implémentée mais
+  **inefficace** : marge annulée par Material (§ 12.5).
+
+### Série 5 (actée — retour de test live 13c)
+
+- **D23** (**validée par l'humain**) Remplace la valeur et la propriété de D22 :
+  `mat-list { padding-bottom: 1rem; }` dans `categories-section.scss` (padding et non marge, car
+  Material annule la marge basse du dernier enfant de `mat-card-content`). Écart cible : 16 px
+  entre le bas de la dernière catégorie et le haut du bouton, identique à l'écart texte → boutons
+  de la card « Données » ; critère vérifié par mesure DevTools (§ 6.10, § 10). `.html` inchangé,
+  cas « Aucune catégorie » et mobile sans impact ; tâche 9 ter (13c).
 
 ### Questions ouvertes
 
-Aucune question ouverte avant 13c.
+- **Q1** (n'empêche pas l'implémentation de 13c) Cas « Aucune catégorie » : la marge basse de
+  `.empty` est annulée par la même règle Material → le texte « Aucune catégorie. » touche
+  actuellement le bouton (écart 0, à confirmer visuellement). Le corriger ?
+  - **(a)** Non, hors périmètre : entrée au backlog (étape 17 — retours d'usage).
+  - **(b)** Oui, dans la tâche 9 ter, avec un écart unique pour les deux cas : `mat-card-actions`
+    à `padding: 1rem` (padding haut 1rem) et `mat-list { padding-bottom: 0; }` → 16 px avant le
+    bouton, liste remplie ou vide, sans saut à la création de la première catégorie. Même fichier,
+    `.html` inchangé.
 
 ---
 
@@ -1116,3 +1185,21 @@ Dans `src/styles/_motion.scss`, bloc des modales de formulaire :
 
 Aucun autre fichier touché ; pas de nouveau test (CSS). Vérification : ouverture inchangée,
 fermeture en fondu court sans coupure, en thème clair et sombre (§ 10, 13b).
+
+### 12.5 Écart constaté en 13c — espacement « Mes catégories » (D22 → D23)
+
+- **Plan initial (D22)** : `mat-list { margin-bottom: 0.5rem; }` dans `categories-section.scss`,
+  pour un écart total supposé de 1rem (0.5rem + 8 px de padding MDC). Implémenté tel quel, mais
+  **inefficace** : au test live, l'humain constate que le bouton « Nouvelle catégorie » reste collé
+  à la dernière catégorie (« Admin »).
+- **Cause** : la règle Material
+  `.mat-mdc-card-content > :last-child:not(.mat-mdc-card-footer) { margin-bottom: 0 }`
+  (spécificité 0,3,0) l'emporte sur `mat-list[_ngcontent-…]` (0,1,1) et annule la marge du dernier
+  enfant de `mat-card-content`. L'écart réel est resté à 8 px (padding MDC de la liste).
+- **Erreur d'analyse du plan** : seuls les styles de la liste (`.mdc-list`) avaient été vérifiés,
+  pas ceux de `MatCard` ; le cas vide était supposé à 16 px alors que la marge basse de `.empty`
+  est annulée par la même règle (écart réel 0, Q1). Le contrôle DevTools prévu par D22 portait sur
+  le padding de la liste, pas sur l'écart rendu.
+- **Correction (D23)** : `mat-list { padding-bottom: 1rem; }` à la place de la marge (§ 6.10,
+  tâche 9 ter). La mesure DevTools de l'écart rendu (16 px, identique à la card « Données ») devient
+  un critère d'acceptation explicite (§ 10).

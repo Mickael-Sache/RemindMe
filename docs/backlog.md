@@ -41,6 +41,14 @@ Une entrée traitée est cochée, avec la référence du commit.
   par test-writer.
   *Origine : revue des modifications hors workflow, étape 12 (commit `b12ebf0`).*
 
+## Étape 17 — Retours d'usage
+
+- [ ] **Animation de validation au calendrier**
+  Dans `DayActivitiesPanel`, la card validée sort aussitôt de la liste du jour (prochaine échéance
+  ≥ demain) : l'animation « marquer comme fait » n'y est pas visible. Piste : `animate.leave`
+  (fondu de sortie) sur les cards du panneau.
+  *Origine : plan étape 13, décision D3.*
+
 ## Étape 18 — Audit de simplification
 
 - [ ] **`CategorySidebar` : mutation directe du signal du service et erreur de `reorder()` ignorée**
@@ -62,3 +70,27 @@ Une entrée traitée est cochée, avec la référence du commit.
   effectif (`reducedMotion()`) ; le reformuler. À traiter lors d'une étape de nettoyage /
   optimisation, quand les fonctionnalités auront atteint une certaine maturité.
   *Origine : revue de la passe mineure 13a, étape 13.*
+
+- [ ] **`ActivityCard` : classe `rm-card-complete` qui reste posée si la réduction des animations est activée pendant l'animation (13c)**
+  `activity-card.ts` (~l. 46) : si l'utilisateur active « Réduire les animations » pendant
+  l'animation « Fait », la règle CSS disparaît et `animationend` ne se déclenche jamais ;
+  `justCompleted` reste à `true`. Si les animations sont réactivées plus tard, le halo se rejoue hors
+  contexte. Cas très marginal. Piste : remettre `justCompleted` à `false` quand
+  `MotionService.reducedMotion()` passe à `true`. À traiter lors d'une étape de nettoyage /
+  optimisation.
+  *Origine : revue 13c, étape 13.*
+
+- [ ] **`activity-grid.spec.ts` : `afterEach` Dexie inutile (13c)**
+  Le `afterEach` qui supprime puis rouvre la base Dexie (~l. 45-48) ne sert à rien : ce spec
+  n'utilise pas Dexie. Sans effet sur les résultats. À supprimer lors d'une étape de nettoyage.
+  *Origine : revue 13c, étape 13.*
+
+- [ ] **Paramètres > « Mes catégories » : liste vide sans écart avant « Nouvelle catégorie » (13c)**
+  `categories-section.scss` : Material annule la marge basse du dernier enfant de
+  `mat-card-content` (`.mat-mdc-card-content > :last-child:not(.mat-mdc-card-footer)`), ce qui
+  concerne aussi le texte « Aucune catégorie. » quand la liste est vide : il touche sans doute le
+  bouton (écart 0, à confirmer à l'écran). La correction D23 (`mat-list { padding-bottom: 1rem }`)
+  ne couvre que la liste non vide. Piste : écart unique de 16 px pour les deux cas, avec
+  `mat-card-actions { padding: 1rem }` et `mat-list { padding-bottom: 0 }`. À traiter lors d'une
+  étape de nettoyage / optimisation.
+  *Origine : plan étape 13, question Q1 de D23 (option backlog choisie par l'humain).*

@@ -8,8 +8,15 @@
 > tâche 11 bis, § 6.9) — **validée par l'humain**, animation au chargement de l'application
 > incluse (D21). **Ajout à 13c** : espacement entre la liste « Mes catégories » et le bouton
 > « Nouvelle catégorie » dans Paramètres (D22, tâche 9 ter, § 6.10) — **corrigé par D23** (validée
-> par l'humain) après test live : la marge de D22 était annulée par Material (§ 12.5). Une question
-> ouverte (Q1, cas « Aucune catégorie ») n'empêche pas l'implémentation de 13c et 13d.
+> par l'humain) après test live : la marge de D22 était annulée par Material (§ 12.5). Cas
+> « Aucune catégorie » : **tranché par l'humain**, renvoyé au backlog (D25). **13d implémentée et
+> revue** : écarts validés par l'humain et le reviewer (D24, § 12.6) ; correction demandée par le
+> reviewer confiée à l'implementer et au test-writer (§ 12.7). **Bug constaté en test live de 13d**
+> (une ligne de la liste des catégories disparaît après ↑ / ↓) : cause identifiée dans le
+> comportement d'`animate.leave` d'Angular 22.0 lors d'un déplacement `@for`. Correction
+> **validée par l'humain : option A** (D26, tâche 15 ter, § 6.8 a, § 12.8) — retrait du seul
+> `animate.leave` de `.chip-controls`, sortie des contrôles désormais immédiate ; à implémenter.
+> Questions ouvertes : voir § 11 (Q1).
 > Plan rédigé par `angular-planner`.
 > Base : Angular 22.0, Material 22.0 (M3), app zoneless, OnPush par défaut,
 > `@angular/animations` **non installé**. Branche : `feature/etape-13`.
@@ -24,31 +31,37 @@ validation « marquer comme fait », transition entre les pages, ouverture des m
 fondu de l'avatar du header, bascule de l'icône de thème, réorganisation des catégories du
 dashboard) et une préférence d'accessibilité **« Réduire les animations »** dans Paramètres. Le
 réglage système `prefers-reduced-motion: reduce` reste prioritaire : il force la réduction et
-l'interface l'indique. Tout est en CSS natif, `animate.leave` natif d'Angular et View Transitions
-API via le router.
+l'interface l'indique. Tout est en CSS natif (classes statiques ou pilotées par des signaux) et
+View Transitions API via le router. `animate.leave`, prévu pour la sortie des contrôles de 13d, est
+retiré (D26, option A, § 12.8) : l'étape n'utilise plus aucune instruction d'animation d'Angular,
+et la sortie des contrôles du mode « Réorganiser » est immédiate.
 
 ---
 
 ## 2. Découpage en sous-étapes
 
-Découpage validé par l'humain (D8), complété par 13d (D14), par la bascule de thème (D20) et par
-l'espacement de la section « Mes catégories » (D22, corrigé par D23) :
+Découpage validé par l'humain (D8), complété par 13d (D14), par la bascule de thème (D20), par
+l'espacement de la section « Mes catégories » (D22, corrigé par D23) et par la correction du bug de
+disparition des lignes de 13d (D26, option A) :
 
 | Sous-étape | Contenu | Fichiers (hors specs) | État |
 | --- | --- | --- | --- |
 | **13a — Socle motion & préférence d'accessibilité** | `_motion.scss` (tokens, keyframes, garde-fou), `MotionService`, champ `User.reduceMotion`, validateur, toggle dans Préférences, `MATERIAL_ANIMATIONS` | 9 | Implémentée, revue OK, passe mineure (§ 12) |
 | **13b — Transitions globales** | Route (tâche 6), modales de formulaire 250 ms (tâche 7), avatar du header (tâche 8) | 8 | Implémentée, revue ; écarts validés (D19, § 12.3) ; correction reviewer à appliquer (§ 12.4) |
-| **13c — Micro-interactions des cards et du header** | Stagger des catégories (tâche 9), espacement sous le titre des cards (tâche 9 bis, D18), **espacement liste → bouton « Nouvelle catégorie » dans Paramètres (tâche 9 ter, D22 corrigé par D23)**, « marquer comme fait » (tâche 10), entrée backlog calendrier (tâche 11), **bascule de l'icône de thème du header (tâche 11 bis, D20)** | 8 + backlog | Validée (D12, D13, D18, D20, D21, D22, D23), en cours d'implémentation |
-| **13d — Réorganisation des catégories** | Mode « Réorganiser » de `CategorySidebar` : apparition des contrôles, échange de position, changement d'état actif / estompé, `aria-label` des boutons ↑ / ↓ (tâches 12 à 15) | 4 | Validée (D14 à D16), à implémenter |
+| **13c — Micro-interactions des cards et du header** | Stagger des catégories (tâche 9), espacement sous le titre des cards (tâche 9 bis, D18), **espacement liste → bouton « Nouvelle catégorie » dans Paramètres (tâche 9 ter, D22 corrigé par D23 ; cas vide au backlog, D25)**, « marquer comme fait » (tâche 10), entrée backlog calendrier (tâche 11), **bascule de l'icône de thème du header (tâche 11 bis, D20)** | 8 + backlog | Validée (D12, D13, D18, D20, D21, D22, D23, D25), en cours d'implémentation |
+| **13d — Réorganisation des catégories** | Mode « Réorganiser » de `CategorySidebar` : apparition des contrôles, échange de position, changement d'état actif / estompé, `aria-label` des boutons ↑ / ↓ (tâches 12 à 15) ; **correction du bug de disparition des lignes après ↑ / ↓ : retrait du seul `animate.leave` de `.chip-controls`, sortie des contrôles immédiate (tâche 15 ter, D26 option A)** | 4 (+ 15 ter : 2 déjà comptés, `category-sidebar.html` et `_motion.scss`) | Implémentée, revue ; écarts validés (D24, § 12.6) ; correction reviewer en cours (tâche 15 bis, § 12.7) ; **correction du bug à implémenter (tâche 15 ter, § 12.8)** |
 
 Chaque sous-étape fait un cycle implementer → test-writer → reviewer, passe la définition de
 « terminé » et fait l'objet de son propre commit. 13b, 13c et 13d dépendent de 13a ; 13d est
 indépendante de 13b / 13c. La tâche 11 bis (13c) touche `header.*`, déjà modifiés en 13b : elle
-s'appuie sur l'état **commité** de 13b (correction § 12.4 incluse).
+s'appuie sur l'état **commité** de 13b (correction § 12.4 incluse). La tâche 15 ter (13d) touche
+`category-sidebar.html`, `_motion.scss` et `category-sidebar.spec.ts`, déjà modifiés par 13d et
+15 bis : elle s'enchaîne après 15 bis, dans le même cycle 13d (pas de commit humain entre les
+deux). `category-sidebar.ts` n'est **pas** modifié par 15 ter.
 
 **13d séparée (D14)** : demande nouvelle, non couverte par D1–D11 ; composant différent
-(`CategorySidebar`, aucune spec existante → à créer) ; introduit le seul `animate.leave` de l'étape
-et un état de composant supplémentaire.
+(`CategorySidebar`, aucune spec existante → à créer) ; introduisait le seul `animate.leave` de
+l'étape, **retiré par D26** (option A : sortie immédiate, aucun mécanisme de remplacement).
 
 ---
 
@@ -64,14 +77,14 @@ et un état de composant supplémentaire.
 | Material 22 — `MatCard` | `.mat-mdc-card-content > :last-child:not(.mat-mdc-card-footer) { margin-bottom: 0 }` (spécificité 0,3,0) : la **marge basse du dernier enfant** d'un `mat-card-content` est toujours annulée, y compris depuis un style de composant encapsulé ; `.mat-mdc-card-content:last-child { padding-bottom: 16px }` ne s'applique que si le contenu est le dernier enfant de la card | Un écart contenu → `mat-card-actions` se règle par un **padding**, jamais par une marge sur le dernier enfant (D23, § 6.10) |
 | Modales de formulaire | 7 appels : `dashboard.ts` (4), `calendar.ts` (1), `categories-section.ts` (2), tous `{ data, width: '480px' }` | Ajouter `...FORM_DIALOG_ANIMATION` à chaque appel |
 | `ActivityGrid` | `@for (category …; track category.id)` sur `mat-card.category-card` ; `mat-card-header` sans surcharge : padding Material `16px 16px 0` puis `mat-card-content` à `padding-top: 0` → **la première `app-activity-card` touche le titre** (« Voiture 1 ») | Classe d'entrée + `[style.--stagger-index]` ; espacement sous le titre (D18, § 6.6) |
-| `CategoriesSection` (Paramètres > « Mes catégories ») | `mat-card-content` contient soit `<p class="empty">` (`margin: 1rem 0`), soit un `<mat-list>` (padding MDC `8px 0`), **dernier enfant** dans les deux cas → leur marge basse est annulée par Material ; `mat-card-content` sans padding bas (suivi de `mat-card-actions`) ; `mat-card-actions` surchargé à `padding: 0 1rem 1rem` → **aucun padding haut**. Écart réel avant « Nouvelle catégorie » : 8 px (padding de la liste) avec des catégories, **0** dans le cas vide. La marge `0.5rem` posée par D22 est sans effet (§ 12.5). Aucune media query dans `features/settings` | Padding bas de `mat-list` à 1rem (D23, § 6.10) ; cas vide hors périmètre (Q1) |
+| `CategoriesSection` (Paramètres > « Mes catégories ») | `mat-card-content` contient soit `<p class="empty">` (`margin: 1rem 0`), soit un `<mat-list>` (padding MDC `8px 0`), **dernier enfant** dans les deux cas → leur marge basse est annulée par Material ; `mat-card-content` sans padding bas (suivi de `mat-card-actions`) ; `mat-card-actions` surchargé à `padding: 0 1rem 1rem` → **aucun padding haut**. Écart réel avant « Nouvelle catégorie » : 8 px (padding de la liste) avec des catégories, **0** dans le cas vide. La marge `0.5rem` posée par D22 est sans effet (§ 12.5). Aucune media query dans `features/settings` | Padding bas de `mat-list` à 1rem (D23, § 6.10) ; cas vide hors périmètre, au backlog (D25) |
 | `DataSection` (Paramètres > « Données ») — référence visuelle de D23 | Texte et boutons dans le **même** `mat-card-content` ; `.hint { margin: 0 0 1rem }` n'est pas le dernier enfant (suivi de `.buttons` et `.status`) → 16 px entre le bas du texte et le haut des boutons ; pas de `mat-card-actions` | Écart cible de la section « Mes catégories » : 16 px |
 | `ActivityCard` (shared) | `@Input() activity` ; objet remplacé immuablement par `markAsDone` / `undoMarkAsDone`. Le dashboard ne trie pas les activités (`filter` seulement) → la card **n'est pas déplacée** dans le DOM après « Fait ». `:host { margin-bottom: 0.5rem }` entre deux activités | Détection dans `ngOnChanges` ; l'animation n'est pas interrompue par un déplacement |
 | `Header` — avatar | `@switch (avatarKind())` : `img` / emoji / `mat-icon account_circle`. Changement image → image ou emoji → emoji : **même nœud réutilisé**, seul `src` / le texte change → aucune animation possible sans recréation | `@for` à un élément tracké par la valeur de l'avatar (§ 6.5) — fait en 13b |
 | `Header` — bascule de thème | Bouton `mat-icon-button` (`(click)="onToggleTheme()"`, `aria-label` dynamique « Passer en thème sombre » / « Passer en thème clair ») ; `<mat-icon>` unique dont **seul le texte** change (`dark_mode` ↔ `light_mode`) → même nœud, **aucune animation** aujourd'hui. `ThemeService.toggleTheme()` applique le thème (signal `currentTheme` + classe) **immédiatement**, puis persiste dans le profil | Même technique que l'avatar : `@for` à un élément tracké par le nom de l'icône + classe statique (§ 6.9). Changement d'icône synchrone au clic → animation immédiate, indépendante de l'écriture Dexie |
-| `CategorySidebar` (`features/dashboard/components/category-sidebar/`) | `@for (category of categories; track category.id)` sur `.chip-row` ; en mode réorganisation (`isDragMode`), `@if` insère `.chip-controls` (↑ / ↓, **sans `aria-label`**) devant chaque chip ; `moveCategoryUp/Down` échange deux voisins et fait `categoryService.categories.set(...)` **avant** `await reorder()` (mise à jour optimiste) ; classes `chip--active` (fond) et `chip--empty` (opacité 0.4) | 13d (§ 6.8) ; `aria-label` ajoutés en 13d (D16) ; focus et écart d'architecture au backlog (D16, D17) |
+| `CategorySidebar` (`features/dashboard/components/category-sidebar/`) | `@for (category of categories; track category.id)` sur `.chip-row` ; en mode réorganisation (`isDragMode`), `@if` insère `.chip-controls` (↑ / ↓, **sans `aria-label`**) devant chaque chip ; `moveCategoryUp/Down` échange deux voisins et fait `categoryService.categories.set(...)` **avant** `await reorder()` (mise à jour optimiste) ; classes `chip--active` (fond) et `chip--empty` (opacité 0.4) | 13d (§ 6.8) ; `aria-label` ajoutés en 13d (D16) ; focus et écart d'architecture au backlog (D16, D17). **Après 13d** : `animate.leave` sur `.chip-controls` (vue imbriquée `@if` dans chaque ligne `@for`) → la ligne déplacée par `@for` est retirée du DOM à la fin de l'animation de sortie (bug, § 12.8) → D26 (option A : retrait d'`animate.leave`) |
 | `DayActivitiesPanel` (calendrier) | Après « Fait », l'activité sort de la liste du jour | Hors périmètre, backlog (D3) |
-| `test-setup.ts` | `window.matchMedia` mocké (`matches: false`) | Specs : redéfinir le mock pour simuler le réglage système |
+| `test-setup.ts` | `window.matchMedia` mocké (`matches: false`) ; jsdom n'implémente pas `Element.getAnimations` → dans Angular 22.0, `areAnimationSupported` vaut `false` et `animate.enter` / `animate.leave` sont **inactifs en TestBed** | Specs : redéfinir le mock pour simuler le réglage système ; un bug lié à `animate.leave` n'est pas reproductible en spec (§ 12.8) |
 
 **Échelle d'espacement** : le projet n'a pas de tokens d'espacement (`--space-*`) ; les `.scss`
 utilisent une échelle en `rem` récurrente : 0.25 / 0.4 / 0.5 / **0.75** / 1 / 1.5 rem. L'écart
@@ -91,16 +104,16 @@ Material, cf. ci-dessus ; padding latéral / bas de `mat-card-actions` à 1rem).
 | État « animations réduites » | `MotionService` : `reducedMotion = système OU utilisateur`, classe `reduce-motion` sur `<html>` | Une seule source pour CSS, router et Material |
 | Persistance de la préférence | Champ `reduceMotion` du profil + cache `localStorage` pour le boot | Suit l'export/import (D9) |
 | Gating CSS | Toutes les règles d'animation sous `@media (prefers-reduced-motion: no-preference) { html:not(.reduce-motion) { … } }` | Sous réduction, les règles n'existent pas → aucun état intermédiaire invisible |
-| Animation à l'insertion d'un élément (cards, avatar, icône de thème) — D12 | **Classe CSS statique** portant une `animation` (`class="… rm-card-enter"`), et non plus `animate.enter` | Une animation CSS démarre à chaque insertion de l'élément dans le DOM, sans dépendre d'Angular : comportement garanti, identique au premier rendu et aux ré-insertions. `animate.enter` n'apporte ici que le retrait de la classe après coup, inutile |
+| Animation à l'insertion d'un élément (cards, avatar, icône de thème, contrôles du mode réorganisation) — D12 | **Classe CSS statique** portant une `animation` (`class="… rm-card-enter"`), et non plus `animate.enter` | Une animation CSS démarre à chaque insertion de l'élément dans le DOM, sans dépendre d'Angular : comportement garanti, identique au premier rendu et aux ré-insertions. `animate.enter` n'apporte ici que le retrait de la classe après coup, inutile |
 | Changement d'état sans insertion (marquer comme fait, échange de position) | Classe pilotée par un signal + `@keyframes` | Pas d'insertion DOM |
-| Sortie d'un élément (contrôles du mode réorganisation, 13d) | `animate.leave` natif Angular 22 | Seul cas où il faut **retarder** le retrait du DOM ; sous réduction, aucune animation calculée → retrait immédiat |
+| Sortie d'un élément (contrôles du mode réorganisation, 13d) — **révisé D26, option A** | **Aucune animation de sortie** : `@if` retire les contrôles immédiatement à « Terminer ». Plus d'`animate.leave` | `animate.leave` placé dans une vue imbriquée (`@if`) d'une ligne `@for` fait **retirer la ligne entière** quand `@for` la déplace (Angular 22.0, § 12.8). Une sortie pilotée par signal a été jugée trop lourde par l'humain pour un gain négligeable |
 | Transition de route — D12 | `withViewTransitions` + `view-transition-name: rm-page` sur `.layout-content`, racine figée | Le fondu enchaîné par défaut du navigateur sur `root` est peu perceptible (cf. § 6.5) |
 | Modales Material | `enterAnimationDuration: '250ms'` + surcharge CSS de l'état initial (transform seulement, pas de la durée) | Respect M3 (D4) ; durées pilotées par Material (§ 12.4) |
 | Animations Material | `MATERIAL_ANIMATIONS.animationsDisabled` lit `reducedMotion()` | D10 (fait en 13a) |
 | Échange de position (13d) — D15 | Glissement en CSS (« FLIP simplifié », `translateY(±100%)`) | Simple et testable ; passage à un FLIP mesuré en JS seulement si le rendu le justifie |
 
 Les transitions existantes de couleur (sidebar, bottom-nav, `body` au changement de thème) sont
-inchangées. `animate.leave` est utilisé **uniquement** en 13d.
+inchangées. **Aucun `animate.enter` ni `animate.leave`** dans l'étape après D26.
 
 **Lisibilité (D12)** : chaque animation doit être perceptible à l'œil à vitesse normale (retour de
 test live). Les durées et amplitudes ci-dessous ont été relevées en conséquence (M3 : entrées
@@ -153,7 +166,7 @@ categories-section.
 - `src/app/features/settings/components/categories-section/categories-section.scss` — **padding**
   bas de la liste des catégories à 1rem, avant le bouton « Nouvelle catégorie » (D23, tâche 9 ter,
   § 6.10) ; remplace le `margin-bottom: 0.5rem` de D22, inefficace (§ 12.5).
-  `categories-section.html` **non modifié**.
+  `categories-section.html` **non modifié**. Cas « Aucune catégorie » non traité (D25, backlog).
 - `src/app/shared/components/activity-card/activity-card.ts`
 - `src/app/shared/components/activity-card/activity-card.html`
 - `src/app/layout/header/header.ts` — `themeIconKeys` (tâche 11 bis, § 6.9).
@@ -170,17 +183,30 @@ categories-section.
 **À modifier**
 
 - `src/styles/_motion.scss` — keyframes `rm-swap-*`, `rm-controls-*` ; règles du mode
-  réorganisation et des états de chip.
+  réorganisation et des états de chip. **Correction § 12.7** : commentaire du `z-index` de
+  `.rm-swap-from-below`. **Tâche 15 ter (D26, option A)** : **supprimer** la classe
+  `.rm-controls-leave` (bloc gaté) et les `@keyframes rm-controls-collapse` (hors bloc gaté),
+  devenues inutiles ; adapter le commentaire du mode « Réorganiser » (plus de repli à la sortie).
+  `.rm-controls-enter` et `@keyframes rm-controls-expand` **conservées** telles quelles.
 - `src/app/features/dashboard/components/category-sidebar/category-sidebar.ts` — état
-  `lastMove`, injection de `MotionService`, `onSwapAnimationEnd`.
+  `lastMove`, injection de `MotionService`, `onSwapAnimationEnd`. **Non modifié par 15 ter** :
+  `toggleDragMode()` (bascule de `isDragMode` + remise à `null` de `_lastMove`) convient tel quel à
+  une sortie immédiate ; aucun état d'animation des contrôles à gérer.
 - `src/app/features/dashboard/components/category-sidebar/category-sidebar.html` — classes
-  d'échange sur `.chip-row`, `animate.leave` sur `.chip-controls`, `aria-label` des boutons ↑ / ↓
-  (D16).
+  d'échange sur `.chip-row`, classe statique `rm-controls-enter` sur `.chip-controls`, `aria-label`
+  des boutons ↑ / ↓ (D16). **Tâche 15 ter (D26, option A)** : **retirer uniquement l'attribut
+  `animate.leave="rm-controls-leave"`** de `.chip-controls` ; la classe statique
+  `rm-controls-enter` et tout le reste du template sont inchangés.
 - `src/app/features/dashboard/components/category-sidebar/category-sidebar.scss` — exposer l'écart
-  entre lignes en variable (`--chip-row-gap`), pour que le déplacement CSS soit exact.
+  entre lignes en variable (`--chip-row-gap`), pour que le déplacement CSS soit exact. Non modifié
+  par 15 ter.
 
 **Specs** : `src/app/features/dashboard/components/category-sidebar/category-sidebar.spec.ts`
-(**à créer**).
+(**à créer** ; trois cas complétés par la correction § 12.7 ; **15 ter** : adaptation du cas
+« retrait après Terminer » et cas de non-régression « lignes conservées après échange », § 8).
+
+Fichiers touchés par 15 ter : `category-sidebar.html`, `category-sidebar.spec.ts`,
+`_motion.scss` (3 fichiers).
 
 Aucun nouveau composant `shared/`. `CLAUDE.md` (dossier `shared/animations/`, service `Motion`) est
 mis à jour par la session principale, hors de ce plan.
@@ -210,6 +236,14 @@ Ajouts R1 (à poser dans la sous-étape qui les utilise) :
 ```
 
 Préfixe `rm-` : noms globaux stables (pas de renommage par l'encapsulation émulée).
+
+`--motion-easing-accelerate` reste utilisé par la sortie des pages (`rm-fade-out`, § 6.5) après le
+retrait de `.rm-controls-leave` (D26) : ne pas le supprimer.
+
+**Emplacement des `@keyframes`** : toutes les `@keyframes` sont déclarées **hors** du bloc gaté
+`@media (prefers-reduced-motion: no-preference) { html:not(.reduce-motion) { … } }`, y compris
+`rm-controls-expand` et `rm-swap-*` de 13d (D24, écart (c) § 12.6). Une `@keyframes` seule n'anime
+rien : sous réduction, les **classes** qui les référencent n'existent pas, donc aucune animation.
 
 ### 6.1 – 6.4 (13a, implémenté)
 
@@ -493,7 +527,11 @@ de la liste du jour (prochaine échéance ≥ demain) : l'animation « marquer c
 pas visible. Piste : `animate.leave` (fondu de sortie) sur les cards du panneau.
 *Origine : plan étape 13, décision D3.* »
 
-### 6.8 Réorganisation des catégories (13d) — validé (D14 à D16)
+Attention (D26, § 12.8) : si cette piste est reprise, ne pas placer `animate.leave` dans une vue
+imbriquée (`@if`, `@switch`, `@for` interne) d'un élément de `@for` susceptible d'être **déplacé**
+(tri, réordonnancement) ; vérifier en navigateur, jsdom ne l'exécute pas.
+
+### 6.8 Réorganisation des catégories (13d) — validé (D14 à D16), écarts D24, correction D26 (option A)
 
 Composant : `CategorySidebar` (`features/dashboard/components/category-sidebar/`), liste
 « CATÉGORIES » à droite du dashboard (et non la sidebar de navigation `layout/sidebar`, qui n'a pas
@@ -502,33 +540,71 @@ de mode réorganisation). Quatre points :
 **a) Entrée / sortie du mode « Réorganiser »** — les contrôles ↑ / ↓ apparaissent devant chaque
 chip et la poussent vers la droite.
 
+*Version implémentée en 13d (corrigée par D26)* :
+
 ```html
 @if (isDragMode()) {
   <div class="chip-controls rm-controls-enter" animate.leave="rm-controls-leave">…</div>
 }
 ```
 
-```scss
-@keyframes rm-controls-expand   { from { width: 0; opacity: 0; } }
-@keyframes rm-controls-collapse { to   { width: 0; opacity: 0; } }
-.rm-controls-enter {
-  overflow: hidden;
-  animation: rm-controls-expand var(--motion-duration-medium) var(--motion-easing-emphasized-decelerate) both;
-}
-.rm-controls-leave {
-  overflow: hidden;
-  animation: rm-controls-collapse var(--motion-duration-short) var(--motion-easing-accelerate) both;
+Cette version provoque la **disparition de la ligne déplacée** après ↑ / ↓ (bug constaté en test
+live, diagnostic § 12.8) : `animate.leave` est dans la vue `@if` imbriquée dans chaque ligne
+`@for` ; quand `@for` déplace une ligne, Angular 22.0 exécute cette animation de sortie et retire
+la ligne entière du DOM à sa fin, bien qu'elle ait été réinsérée.
+
+*Version cible (D26, option A, tâche 15 ter)* — retrait du **seul** attribut `animate.leave` :
+
+```html
+@if (isDragMode()) {
+  <div class="chip-controls rm-controls-enter">…boutons ↑ / ↓ inchangés…</div>
 }
 ```
 
-Animer `width` des contrôles (24 px, 7 lignes) fait glisser les chips en douceur au lieu d'un saut ;
-coût de layout négligeable. Sous réduction, `.rm-controls-leave` n'a aucune animation → Angular
-retire l'élément immédiatement (à vérifier en spec et en visuel, risque § 9).
+- **Entrée conservée** : classe statique `rm-controls-enter` (élargissement 500 ms, D24), inchangée.
+- **Sortie immédiate** : à « Terminer », `isDragMode` passe à `false` et l'`@if` retire les
+  contrôles sans animation ; les chips reprennent leur place d'un coup. Comportement **assumé par
+  l'humain** (D26).
+- **`category-sidebar.ts` inchangé** : `toggleDragMode()` (bascule + `_lastMove` à `null`) suffit ;
+  pas de signal d'état d'animation, pas d'`effect`, pas de gestionnaire `animationend` pour les
+  contrôles. Bouton « Réorganiser / Terminer » toujours lié à `isDragMode()`.
+- **Conséquence prévisible, non vérifiée en navigateur** : `@for` détache puis réinsère la ligne
+  qui monte à chaque échange (§ 6.8 b, § 12.8) ; une animation CSS redémarre à la réinsertion d'un
+  nœud. Avec la classe statique `rm-controls-enter`, les contrôles de la ligne qui monte
+  **devraient rejouer leur élargissement** (500 ms, depuis une largeur 0) pendant le glissement.
+  Effet jusqu'ici masqué par le bug. À observer au test live (§ 10) ; décision en Q1 (§ 11).
+
+`_motion.scss` après 15 ter :
+
+```scss
+// Hors bloc gaté (D24, écart (c)) — rm-controls-collapse SUPPRIMÉE (D26) :
+@keyframes rm-controls-expand { from { width: 0; opacity: 0; } }
+
+// Bloc gaté — durée D24 (plan initial : medium 250 ms) ; .rm-controls-leave SUPPRIMÉE (D26) :
+// Mode « Réorganiser » : les contrôles ↑ / ↓ s'élargissent à l'entrée ; retrait immédiat à la sortie.
+.rm-controls-enter {
+  overflow: hidden;
+  animation: rm-controls-expand var(--motion-duration-emphasized) var(--motion-easing-emphasized-decelerate) both; // 500 ms
+}
+```
+
+Animer `width` des contrôles (24 px, 7 lignes) fait glisser les chips en douceur à l'entrée au
+lieu d'un saut ; coût de layout négligeable. Sous réduction, la règle n'existe pas : entrée et
+sortie instantanées.
+
+**Durées (D24)** : entrée **500 ms** (`--motion-duration-emphasized`, plan initial 250 ms),
+relevée après test live pour que l'élargissement soit clairement visible ; conservée. La durée de
+sortie validée en D24 (**250 ms**) **n'a plus d'objet** depuis D26 : il n'y a plus d'animation de
+sortie des contrôles.
 
 **b) Échange de position (↑ / ↓)** — glissement en CSS (D15). Avec `track category.id`, Angular
 **déplace** les nœuds existants : pas d'insertion, donc pas d'animation d'entrée possible. Approche
 « FLIP simplifié » en CSS : la ligne déplacée et sa voisine partent visuellement de leur ancienne
 place et glissent vers la nouvelle.
+
+Précision (§ 12.8) : pour deux voisines échangées, `@for` (`LiveCollection.swap`) **détache puis
+réinsère** la ligne qui finit au-dessus (la ligne cliquée pour ↑, la voisine pour ↓) ; l'autre ne
+bouge pas dans le DOM. C'est ce détachement qui déclenchait la sortie imbriquée (bug D26).
 
 ```ts
 type SwapDirection = 'up' | 'down';
@@ -562,7 +638,8 @@ export class CategorySidebar {
   suffixe `-alt` si `seq` impair. Les keyframes `-alt` sont des copies : changer de nom
   d'animation est le seul moyen CSS fiable de **rejouer** l'animation sur un même élément lors de
   clics rapides successifs (sinon la classe déjà présente ne redémarre pas).
-- `toggleDragMode()` : remet `_lastMove` à `null` en sortant du mode.
+- `toggleDragMode()` : remet `_lastMove` à `null` (à l'entrée comme à la sortie du mode) ;
+  inchangé par D26.
 - `onSwapAnimationEnd` : n'agit que si `event.target === event.currentTarget` et
   `categoryId === lastMove()?.movedId`.
 
@@ -571,26 +648,40 @@ export class CategorySidebar {
      (animationend)="onSwapAnimationEnd($event, category.id!)">
 ```
 
-(ou `[class.xxx]` par classe si `[class]` entre en conflit avec `class="chip-row"` — choix de
-l'implementer, à justifier.)
+**Retenu (D24, écart (b))** : `class="chip-row"` statique combiné à `[class]="swapClass(...)"`.
+Angular fusionne la classe statique et la liaison `[class]` (la classe statique est conservée quand
+la liaison change ou vaut `''`) : aucun conflit, pas besoin de `[class.xxx]` par classe.
 
 `category-sidebar.scss` : `.category-chips { --chip-row-gap: 0.4rem; gap: var(--chip-row-gap); }`.
 
-`_motion.scss` (bloc gaté) :
+`_motion.scss` — keyframes **hors** bloc gaté (D24, écart (c)), règles dans le bloc gaté :
 
 ```scss
+// Hors bloc gaté :
 @keyframes rm-swap-from-below     { from { transform: translateY(calc(100% + var(--chip-row-gap, 0.4rem))); } }
 @keyframes rm-swap-from-below-alt { from { transform: translateY(calc(100% + var(--chip-row-gap, 0.4rem))); } }
 @keyframes rm-swap-from-above     { from { transform: translateY(calc(-100% - var(--chip-row-gap, 0.4rem))); } }
 @keyframes rm-swap-from-above-alt { from { transform: translateY(calc(-100% - var(--chip-row-gap, 0.4rem))); } }
+
+// Bloc gaté :
 .rm-swap-from-below, .rm-swap-from-above, .rm-swap-from-below-alt, .rm-swap-from-above-alt {
-  animation-duration: var(--motion-duration-long);
+  animation-duration: var(--motion-duration-emphasized); // 500 ms (D24 ; plan initial : long 400 ms)
   animation-timing-function: var(--motion-easing-emphasized-decelerate);
   position: relative;
 }
-.rm-swap-from-below { animation-name: rm-swap-from-below; z-index: 1; } // la ligne cliquée passe au-dessus
-// … idem pour les trois autres classes
+// La ligne qui monte passe au-dessus de celle qui descend :
+// ligne cliquée pour ↑, voisine pour ↓ (correction § 12.7).
+.rm-swap-from-below { animation-name: rm-swap-from-below; z-index: 1; }
+// … idem pour les trois autres classes (z-index: 1 sur les seules variantes from-below)
 ```
+
+**Durée du glissement (D24)** : **500 ms** (`--motion-duration-emphasized`) au lieu de 400 ms,
+pour que l'échange soit clairement suivi à l'œil (retour de test live). Conservée par D26.
+
+**`z-index`** : porté par les classes `from-below`, c'est-à-dire par la ligne qui **monte**. Pour ↑
+c'est la ligne cliquée ; pour ↓ c'est la **voisine** (la ligne cliquée descend et porte
+`from-above`). Le commentaire initial « la ligne cliquée passe au-dessus » est faux pour ↓ :
+corrigé par § 12.7. Le comportement (la ligne montante au premier plan) est conservé.
 
 `translateY(100%)` se réfère à la hauteur propre de la ligne : exact tant que les deux lignes ont
 la même hauteur (cas nominal en mode réorganisation : contrôles de 48 px sur chaque ligne). Si le
@@ -598,7 +689,7 @@ décalage sur des lignes de hauteurs différentes s'avère gênant à l'usage, p
 en JS (`getBoundingClientRect`) dans une étape ultérieure (D15).
 
 **c) Changement d'état actif / estompé** (clic sur un chip hors mode réorganisation : filtre) —
-aujourd'hui instantané.
+aujourd'hui instantané. Conservé par D26.
 
 ```scss
 .category-chips .mat-mdc-chip { transition: background-color, opacity; transition-duration: var(--motion-duration-medium); }
@@ -620,7 +711,9 @@ bouton icône ») :
 Le maintien du focus sur le bouton cliqué après déplacement (et l'annonce éventuelle via
 `LiveAnnouncer`) n'est **pas** traité en 13d : entrée au backlog (D16).
 
-**Accessibilité** : animations décoratives ; l'ordre est porté par le DOM.
+**Accessibilité** : animations décoratives ; l'ordre est porté par le DOM. Depuis D26, les
+contrôles quittent le DOM dès le clic sur « Terminer » : aucun bouton ↑ / ↓ résiduel activable,
+pas de fenêtre pendant laquelle un clic sur un chip serait ignoré.
 
 ### 6.9 Bascule de l'icône de thème du header (13c, tâche 11 bis) — validé (D20, D21)
 
@@ -734,8 +827,8 @@ l'humain : la card « Données » juste en dessous, 1rem entre le texte et les b
   inchangé depuis avant D22.
 - **Effet de bord découvert** : la même règle annule la marge basse de `<p class="empty">`
   (`.empty[_ngcontent-…]` = (0,2,0) < (0,3,0)). Dans le cas « Aucune catégorie », l'écart réel
-  avant le bouton est donc **0**, et non 16 px comme l'affirmait D22. Non traité ici (consigne :
-  cas vide sans impact) → question ouverte **Q1**.
+  avant le bouton est donc **0**, et non 16 px comme l'affirmait D22. Non traité à l'étape 13
+  (consigne : cas vide sans impact) : **tranché par l'humain, renvoyé au backlog (D25)**.
 
 **Référence « Données »** (`data-section.html` / `.scss`) — texte et boutons sont dans le **même**
 `mat-card-content` ; `.hint { margin: 0 0 1rem }` n'est **pas** le dernier enfant (suivi de
@@ -773,7 +866,8 @@ mat-list {
 - **Fichiers** : `categories-section.scss` seul. `.html` non modifié ; règles `.empty` et
   `mat-card-actions` non modifiées.
 - **Cas « liste vide »** : `mat-list` absent → **aucun changement** par construction (écart
-  toujours 0 aujourd'hui, cf. Q1).
+  toujours 0 aujourd'hui) ; correction éventuelle au backlog (D25,
+  `docs/backlog.md`, section « Étape 18 — Audit de simplification »).
 - **Sans `::ng-deep` ni `!important`** ; encapsulation émulée → aucune autre `mat-list` de l'app
   touchée.
 - **Mobile** : aucune media query dans `features/settings` ; même empilement vertical → même
@@ -827,8 +921,8 @@ mat-list {
    tâches 9 / 9 bis, testable seul en visuel. Vérif DevTools : `padding-bottom` calculé de
    `mat-list` = 16 px ; bas de la dernière `mat-list-item` → haut du bouton = 16 px, égal à
    `.hint` → « Exporter » dans Données ; à l'œil, « Aucune activité » (ou la dernière ligne) et le
-   bouton nettement séparés, comme dans la card Données ; cas « Aucune catégorie » inchangé ;
-   clair / sombre ; desktop et mobile < 768 px.
+   bouton nettement séparés, comme dans la card Données ; cas « Aucune catégorie » inchangé
+   (D25 : backlog, rien à faire en 13c) ; clair / sombre ; desktop et mobile < 768 px.
 10. « Marquer comme fait » (halo + pulse + coche) : Fait → animation ; Annuler → retour sans
     animation ; re-Fait → rejoue. Supprimer `rm-card-pulse`.
 11. Entrée backlog calendrier.
@@ -839,15 +933,46 @@ mat-list {
     jouée une fois au chargement de l'application (D21) ; sous réduction (préférence puis réglage
     système), changement instantané ; `aria-label` toujours correct ; focus conservé sur le bouton.
 
-**13d**
+**13d** (implémentée ; correction 15 bis en cours ; correction 15 ter à faire)
 
-12. Contrôles du mode « Réorganiser » : entrée `rm-controls-enter`, sortie `animate.leave`. Vérif :
-    les chips glissent latéralement à l'entrée et à la sortie ; sous réduction, sortie immédiate.
-13. Échange de position : `lastMove`, `swapClass`, `onSwapAnimationEnd`, keyframes `rm-swap-*`,
-    `--chip-row-gap`. Vérif : ↑ / ↓ font glisser les deux lignes ; clics rapides répétés rejouent ;
-    premier / dernier sans effet.
+12. Contrôles du mode « Réorganiser » : entrée `rm-controls-enter` (500 ms, D24), sortie
+    `animate.leave` (250 ms, D24) — **sortie supprimée par la tâche 15 ter (D26, option A) :
+    retrait immédiat**. Vérif : les chips glissent latéralement à l'entrée ; sous réduction,
+    entrée et sortie immédiates.
+13. Échange de position : `lastMove`, `swapClass`, `onSwapAnimationEnd`, keyframes `rm-swap-*`
+    (glissement 500 ms, D24), `--chip-row-gap`. Vérif : ↑ / ↓ font glisser les deux lignes ; clics
+    rapides répétés rejouent ; premier / dernier sans effet.
 14. Transition d'état actif / estompé des chips.
 15. `aria-label` « Monter {nom} » / « Descendre {nom} » sur les boutons ↑ / ↓ (D16).
+15 bis. **Correction reviewer (§ 12.7)** : (1) implementer — dans `_motion.scss`, remplacer le
+    commentaire du `z-index` de `.rm-swap-from-below` (« la ligne cliquée passe au-dessus de sa
+    voisine ») par le commentaire du § 6.8 ; aucun changement de règle. (2) test-writer — ajouter
+    dans `category-sidebar.spec.ts` les trois cas du § 12.7. Vérif : `ng test` vert, Prettier
+    check OK sur les deux fichiers.
+15 ter. **Correction du bug de disparition des lignes après ↑ / ↓ (D26 option A, § 6.8 a,
+    § 12.8)** — après 15 bis, dans le même cycle 13d :
+    1. *implementer* — `category-sidebar.html` : retirer **uniquement** l'attribut
+       `animate.leave="rm-controls-leave"` de `.chip-controls` (la classe statique
+       `rm-controls-enter` reste). `category-sidebar.ts` et `category-sidebar.scss` non modifiés.
+       Vérif : `ng build`.
+    2. *implementer* — `_motion.scss` : supprimer la règle `.rm-controls-leave` (bloc gaté) et les
+       `@keyframes rm-controls-collapse` (hors bloc gaté) ; remplacer le commentaire « les
+       contrôles ↑ / ↓ s'élargissent à l'entrée, se referment à la sortie » par « les contrôles
+       ↑ / ↓ s'élargissent à l'entrée ; retrait immédiat à la sortie ». `.rm-controls-enter` et
+       `rm-controls-expand` inchangées ; `--motion-easing-accelerate` conservé (utilisé par
+       `rm-page`). Vérif : recherche `animate.leave` et `rm-controls-leave` dans `src/` →
+       0 résultat **hors spec** (la spec est traitée en 3) ; `ng lint`, `ng build`.
+    3. *test-writer* — `category-sidebar.spec.ts` : adapter le cas « retire les `.chip-controls`
+       du DOM après Terminer » (§ 12.7, § 8) — supprimer la boucle de simulation
+       `animationend` `rm-controls-leave` et son commentaire « Filet » ; assertion directe
+       `length === 0` après `whenStable`. Ajouter le cas de non-régression « lignes conservées
+       après échange » (§ 8). Vérif : `ng test` vert ; recherche `animate.leave` et
+       `rm-controls-leave` dans `src/` → **0 résultat**.
+    Puis `npx prettier --write` / `--check` sur les trois fichiers, `ng lint`, build prod,
+    vérification visuelle du § 10 (13d — correction D26) **en navigateur** (jsdom n'exécute pas
+    `animate.leave` : seul le test live prouve la correction).
+    **Si une ligne disparaît encore après 15 ter**, le diagnostic du § 12.8 est invalidé : arrêter
+    et revenir à `angular-planner` (ne pas empiler de correctifs).
 
 Après chaque sous-étape : `npx prettier --write` puis `--check` sur les fichiers touchés (en 13c,
 y compris `categories-section.scss`), `ng lint`, `ng test --watch=false`, build prod.
@@ -858,7 +983,10 @@ y compris `categories-section.scss`), `ng lint`, `ng test --watch=false`, build 
 
 TestBed n'exécute pas les animations (jsdom sans moteur d'animation ni `startViewTransition`) :
 on teste **l'état** (signaux, classes, styles liés, config passée à `dialog.open`), jamais le rendu.
-La visibilité réelle (D12) relève de la vérification visuelle (§ 10).
+La visibilité réelle (D12) relève de la vérification visuelle (§ 10). Dans Angular 22.0,
+`animate.enter` / `animate.leave` sont **désactivés** sous jsdom (`areAnimationSupported` exige
+`document.documentElement.getAnimations`, absent de jsdom) : leurs effets ne sont pas testables
+en spec (cause de la non-détection du bug D26, § 12.8).
 
 **13a** — inchangé (fait) ; ajouts de la passe mineure en § 12.2.
 
@@ -927,13 +1055,45 @@ l'animation visuelle :
 - Réduction active ⇒ ordre modifié et `reorder` appelé, mais `lastMove()` `null`, aucune classe.
 - `animationend` sur la ligne déplacée ⇒ `null` ; sur un descendant (bubbling) ou sur la voisine ⇒
   inchangé.
-- Sortie du mode réorganisation ⇒ `lastMove()` `null`, `.chip-controls` retiré (en TestBed et sous
-  réduction : retrait immédiat, aucune ligne restant bloquée).
-- Entrée du mode ⇒ `.chip-controls` présents avec `rm-controls-enter`.
+- Sortie du mode réorganisation ⇒ `lastMove()` `null`, `.chip-controls` retiré. **Manquant à la
+  première passe : ajouté par la correction § 12.7.**
+- Entrée du mode ⇒ `.chip-controls` présents avec `rm-controls-enter` (inchangé par D26).
 - `aria-label` (D16) : chaque bouton ↑ porte « Monter {nom} », chaque ↓ « Descendre {nom} » ;
-  libellés mis à jour après un échange (nom de la ligne correspondante).
+  libellés mis à jour après un échange (nom de la ligne correspondante). **Mise à jour après
+  échange manquante à la première passe : ajoutée par la correction § 12.7.**
 - Non-régression : clic sur un chip hors mode ⇒ `filterToggled` émis ; en mode ⇒ rien ;
-  `orderChanged` émis avec les ids réordonnés.
+  `orderChanged` émis avec les ids réordonnés. **`filterToggled` manquant à la première passe :
+  ajouté par la correction § 12.7.**
+- Durées (D24), emplacement des keyframes et commentaire du `z-index` : purement CSS, **pas** de
+  test unitaire ; vérification visuelle et revue (§ 10).
+
+**`category-sidebar.spec.ts` — correction D26 option A (tâche 15 ter)** — mêmes mocks :
+
+- *Adaptation du cas « retire les `.chip-controls` du DOM après Terminer »* (§ 12.7) : entrer en
+  mode, 3 `.chip-controls` présents ; clic sur `.btn-reorder` + `detectChanges` ⇒ `isDragMode()`
+  faux ; `await whenStable()` ⇒ `querySelectorAll('.chip-controls').length === 0`. **Plus aucune
+  simulation d'`animationend` `rm-controls-leave`** : supprimer la boucle « Filet » et son
+  commentaire. Aucune référence à `rm-controls-leave` ne doit subsister dans la spec.
+- Le cas existant « ignore un autre nom d'animation » (`fireAnimationEnd(…, 'rm-controls-enter')`
+  sur une ligne) reste valable tel quel : `rm-controls-enter` existe toujours.
+- *Non-régression « lignes conservées après échange »* : en mode, mémoriser les nœuds `.chip-row` ;
+  ↑ sur l'index 2, puis `setInput('categories', <ordre échangé>)` + `whenStable` ⇒ toujours
+  3 `.chip-row`, **les mêmes nœuds** (références identiques, `isConnected` vrai), noms dans le
+  nouvel ordre ; idem ↓, puis 3 échanges d'affilée sur la même catégorie (haut puis bas), puis
+  « Terminer » / « Réorganiser » / nouvel échange ⇒ toujours 3 lignes, contrôles présents en mode
+  et absents hors mode.
+- **Limite (à conserver)** : **aucun test ne peut reproduire le bug**. Sous jsdom, `animate.leave`
+  n'est pas exécuté : le cas ci-dessus passe aussi sur l'ancien template ; il verrouille le
+  comportement DOM attendu mais ne prouve pas la correction. Un test reproduisant le bug avec
+  `animate.leave` actif n'est **pas faisable** proprement : `areAnimationSupported` est une
+  constante évaluée au chargement d'`@angular/core`, il faudrait stubber
+  `Element.prototype.getAnimations` dans `test-setup.ts` avant ce chargement, pour toutes les
+  specs (hors périmètre, effets de bord non maîtrisés). La preuve vient du **critère visuel
+  humain** du § 10 (clics ↑ et ↓ répétés dans les deux sens, plusieurs d'affilée, puis
+  « Terminer » / « Réorganiser » à nouveau) et de l'absence d'`animate.leave` / `rm-controls-leave`
+  dans `src/`.
+- Suppression de `.rm-controls-leave` / `rm-controls-collapse` : purement CSS, pas de test
+  unitaire ; vérification par recherche (§ 10) et revue.
 
 ---
 
@@ -943,8 +1103,9 @@ l'animation visuelle :
 | --- | --- |
 | Compatibilité export/import | Traité en 13a (champ optionnel, `isUser` + `cleanUser`, round-trip testé) |
 | Schéma Dexie | Aucun changement (champ non indexé) |
-| Animation « techniquement présente » mais imperceptible (retour R1) | Amplitudes et durées relevées (§ 6.5, § 6.6, § 6.9) ; critère d'acceptation visuel explicite par animation (§ 10) ; contrôle au panneau DevTools Animations |
-| Classe d'animation statique : l'animation rejoue si l'élément est ré-inséré | Voulu (cards réaffichées par le filtre, avatar et icône de thème recréés) ; aucune ré-insertion parasite identifiée (`track` par id / clé) |
+| Animation « techniquement présente » mais imperceptible (retour R1) | Amplitudes et durées relevées (§ 6.5, § 6.6, § 6.8 / D24, § 6.9) ; critère d'acceptation visuel explicite par animation (§ 10) ; contrôle au panneau DevTools Animations |
+| Classe d'animation statique : l'animation rejoue si l'élément est ré-inséré | Voulu (cards réaffichées par le filtre, avatar et icône de thème recréés) ; aucune ré-insertion parasite identifiée (`track` par id / clé) **sauf** les lignes de `CategorySidebar` déplacées par `@for` (détachées / réinsérées à chaque échange) : voir ligne suivante |
+| D26 option A : la classe statique `rm-controls-enter` est conservée → à chaque ↑ / ↓, les contrôles de la ligne qui monte (réinsérée par `@for`) **devraient rejouer leur élargissement** (500 ms depuis une largeur 0) pendant le glissement (prédiction, non vérifiée en navigateur) | Effet visuel seulement, aucune perte de ligne ni d'état ; à observer au test live (§ 10) ; décision Q1 (§ 11) : accepter, ou backlog si gênant. Aucun correctif dans 15 ter (l'humain a écarté la classe d'entrée pilotée par signal) |
 | Surcharge CSS des durées des modales Material (fermeture coupée, disparition brutale) | Constaté en revue 13b ; corrigé (§ 12.4) : les durées restent pilotées par `enterAnimationDuration` / `exitAnimationDuration`, seul le `transform` est surchargé |
 | View transition : interactions bloquées ~550 ms | Durée bornée ; `skipTransition()` sous réduction |
 | `view-transition-name` sur `.layout-content` (contexte d'empilement, snapshot de la zone visible) | Overlays Material hors de `<main>` (cdk-overlay-container) ; contenu défilé capturé tel qu'affiché |
@@ -953,17 +1114,21 @@ l'animation visuelle :
 | Espacement sous le titre : surcharge du padding Material de `mat-card-header` | Sélecteur encapsulé plus spécifique que `.mat-mdc-card-header`, sans `::ng-deep` ni `!important` ; écart plus grand à l'état vide (1.5rem) à valider visuellement |
 | Espacement liste → « Nouvelle catégorie » : règle Material `.mat-mdc-card-content > :last-child:not(.mat-mdc-card-footer) { margin-bottom: 0 }` (0,3,0) qui annule toute marge basse du dernier enfant (cause de l'échec de D22, § 12.5) | D23 : **padding** bas de `mat-list` (non concerné par la règle, et plus spécifique que `.mdc-list`) ; contrôle DevTools obligatoire avec valeurs mesurées (§ 6.10) ; aucun test jsdom ne peut le prouver ; sans `::ng-deep` ni `!important` |
 | Espacement liste → « Nouvelle catégorie » : écart perçu jugé trop grand une fois la correction visible | Repli : `padding-bottom: 0.75rem` sur `mat-list` (même fichier, même règle), à décider par l'humain à la vérification visuelle |
-| Cas « Aucune catégorie » : marge basse de `.empty` annulée par la même règle Material (écart réel 0 avant le bouton) | Hors périmètre de D23 (consigne : cas vide sans impact) ; Q1 |
+| Cas « Aucune catégorie » : marge basse de `.empty` annulée par la même règle Material (écart réel 0 avant le bouton) | Accepté pour l'étape 13 ; **renvoyé au backlog par l'humain (D25)**, entrée présente dans `docs/backlog.md` (« Étape 18 — Audit de simplification ») |
 | Icône de thème : animation au premier rendu (chargement de l'app) | Comportement identique à l'avatar ; accepté par l'humain (D21) |
 | Icône de thème : rotation débordant du bouton rond (coins de l'icône pendant la rotation) | Icône 24 px carrée dans un bouton de 40–48 px : la diagonale (~34 px) reste dans le bouton ; vérif visuelle |
 | Icône de thème : clics très rapides répétés | Chaque clic change la clé → nouveau nœud, l'animation repart de zéro : pas d'état bloqué ; acceptable |
-| `animate.leave` sans animation calculée (réduction) | Spec + vérif visuelle : retrait immédiat attendu ; sinon garder `.rm-controls-leave` hors gating avec `animation-duration: 0s` |
+| **`animate.leave` dans une vue imbriquée (`@if`) d'une ligne `@for` déplacée : la ligne entière est retirée du DOM à la fin de la sortie (Angular 22.0, bug constaté en 13d, § 12.8)** | **D26, option A** : `animate.leave` retiré, sortie des contrôles immédiate. Règle pour la suite de la roadmap : pas d'`animate.leave` dans une vue imbriquée d'un élément de `@for` susceptible d'être déplacé (rappel au § 6.7 pour la piste calendrier du backlog) ; tout usage futur d'`animate.leave` est vérifié **en navigateur** (inactif sous jsdom) |
+| D26 : sortie des contrôles sans animation (saut des chips vers la gauche à « Terminer ») | **Assumé par l'humain** (D26). Aucune interaction bloquée, aucun état transitoire |
+| D26 : le diagnostic repose sur la lecture du code d'Angular 22.0.0, sans reproduction en navigateur par le planner ; aucun test ne peut reproduire le bug (jsdom) | Critère visuel humain explicite (§ 10) ; prédictions vérifiables listées au § 12.8 ; si le bug persiste après 15 ter, retour au planner |
+| D26 : `.rm-controls-leave` / `rm-controls-collapse` laissées orphelines, ou `rm-controls-leave` encore simulée dans la spec | Suppression explicite (tâche 15 ter) ; critère de recherche « 0 résultat dans `src/` » (§ 10) |
 | Échange : lignes de hauteurs différentes (nom de catégorie sur deux lignes dans 180 px) | Léger décalage de départ, sans saut final ; accepté (D15). FLIP mesuré en JS plus tard si gênant |
+| Échange : `lastMove` conservé si la réduction des animations est activée **pendant** un glissement (la classe n'a alors plus d'animation, `animationend` n'arrive jamais) | Hors périmètre de 13d (cas marginal, sans effet visible : les règles gatées disparaissent) ; renvoyé au backlog (`docs/backlog.md`, déjà consigné), § 12.6 point (e). Non traité par D26 |
 | Échange : focus perdu après déplacement de la ligne du bouton cliqué (préexistant) | Hors périmètre, backlog (D16) |
-| Échange : mise à jour optimiste sans gestion d'erreur de `reorder()`, écriture directe du signal du service (préexistant) | Hors périmètre, backlog étape 18 (D17) |
+| Échange : mise à jour optimiste sans gestion d'erreur de `reorder()`, écriture directe du signal du service (préexistant) | Hors périmètre, backlog étape 18 (D17) ; écarté comme cause du bug D26 (§ 12.8) |
 | `:has()`, `color-mix()` | Chrome 111+, Safari 16.2+, Firefox 121+ |
-| Accessibilité | Animations décoratives ; aucune info portée par le seul mouvement ; pas de clignotement > 3 Hz ; réduction respectée partout (système **ou** préférence) ; `aria-label` ajoutés en 13d ; `aria-label` de la bascule de thème inchangé |
-| API dépréciées | Aucune : pas de `@angular/animations`, pas de `NgZone`, pas de `ChangeDetectionStrategy` |
+| Accessibilité | Animations décoratives ; aucune info portée par le seul mouvement ; pas de clignotement > 3 Hz ; réduction respectée partout (système **ou** préférence) ; `aria-label` ajoutés en 13d ; `aria-label` de la bascule de thème inchangé ; depuis D26, contrôles retirés du DOM dès « Terminer » (aucun bouton résiduel activable) |
+| API dépréciées | Aucune : pas de `@angular/animations`, pas de `NgZone`, pas de `ChangeDetectionStrategy` ; plus d'`animate.leave` après D26 |
 
 ---
 
@@ -1011,10 +1176,10 @@ l'animation visuelle :
 - [ ] Paramètres > « Mes catégories » (D23), à l'œil : le texte « Aucune activité » de la dernière
       catégorie et le bouton « Nouvelle catégorie » sont **nettement séparés (≈ 1rem)**, de façon
       comparable au texte et aux boutons de la card « Données » ; le bouton n'est plus collé à la
-      liste. Cas « Aucune catégorie » **inchangé** (Q1). Vérification en thème **clair et sombre**,
-      en **desktop** et en **mobile** (< 768 px, DevTools mode appareil) ; `.html` non modifié ;
-      aucune autre section de Paramètres ni aucune autre `mat-list` de l'app modifiée ; ni
-      `::ng-deep` ni `!important` ajoutés.
+      liste. Cas « Aucune catégorie » **inchangé** (D25 : backlog). Vérification en thème **clair
+      et sombre**, en **desktop** et en **mobile** (< 768 px, DevTools mode appareil) ; `.html`
+      non modifié ; aucune autre section de Paramètres ni aucune autre `mat-list` de l'app
+      modifiée ; ni `::ng-deep` ni `!important` ajoutés.
 - [ ] « Fait » sur le dashboard : **halo vert, pulse de la card et coche qui « pop » visibles sans
       ralentir l'animation** ; bouton qui s'estompe vers « Réalisé » ; rien au chargement pour les
       activités déjà faites ; « Annuler » puis « Fait » rejoue l'animation.
@@ -1033,14 +1198,48 @@ l'animation visuelle :
 
 **13d**
 
-- [ ] « Réorganiser » : les contrôles ↑ / ↓ apparaissent en s'élargissant, les chips glissent
-      latéralement ; « Terminer » : retrait inverse. Aucun saut brutal.
+- [ ] « Réorganiser » : les contrôles ↑ / ↓ apparaissent en s'élargissant (**500 ms**, D24), les
+      chips glissent latéralement ; animation **clairement visible à vitesse normale**.
+      « Terminer » : contrôles retirés **immédiatement**, sans animation (D26, option A).
 - [ ] ↑ / ↓ : les deux catégories échangées **glissent visiblement** l'une vers la place de
-      l'autre ; clics rapides répétés : chaque échange est animé ; premier ↑ / dernier ↓ sans effet.
+      l'autre (**500 ms**, D24) ; la ligne qui monte passe au premier plan ; clics rapides répétés :
+      chaque échange est animé ; premier ↑ / dernier ↓ sans effet.
 - [ ] Clic sur un chip (filtre) : passage actif ↔ estompé en fondu.
 - [ ] Boutons ↑ / ↓ : `aria-label` « Monter {nom} » / « Descendre {nom} » (lecteur d'écran ou
       inspecteur d'accessibilité).
 - [ ] Ordre persistant après rechargement (non-régression).
+- [ ] `_motion.scss` : commentaire du `z-index` de `.rm-swap-from-below` corrigé (ligne qui monte :
+      cliquée pour ↑, voisine pour ↓) ; aucune règle modifiée (§ 12.7).
+- [ ] `category-sidebar.spec.ts` contient les trois cas de la correction § 12.7 (retrait de
+      `.chip-controls` après « Terminer », `aria-label` mis à jour après un échange,
+      `filterToggled` émis hors mode et pas en mode) ; `ng test` vert.
+
+**13d — correction D26 option A (tâche 15 ter)**, vérifiée **en navigateur** (`ng serve`) par
+l'humain, la preuve ne pouvant venir des specs :
+
+- [ ] Après **chaque** clic ↑ **et** ↓, les deux lignes échangées (chip + contrôles) **restent
+      visibles** pendant et après le glissement ; le nombre de chips de la sidebar reste égal au
+      nombre de catégories (DevTools : nombre de `.chip-row`). Vérifié en haut, au milieu et en bas
+      de la liste, pour une catégorie **active et une estompée**.
+- [ ] **Plusieurs clics d'affilée, dans les deux sens** (au moins 5, sur la même catégorie, vers
+      le haut puis vers le bas, puis sur des catégories différentes) : aucune ligne ne disparaît,
+      chaque échange est animé.
+- [ ] Séquence « Réorganiser » → échanges → « Terminer » → « Réorganiser » → échanges → « Terminer » :
+      aucune ligne ne disparaît à aucun moment ; l'ordre affiché dans la sidebar est identique à
+      celui des cards du dashboard ; aucun aller-retour par Paramètres n'est nécessaire.
+- [ ] Glissement et fondu actif / estompé toujours présents ; entrée animée des contrôles
+      (`rm-controls-enter`) toujours présente ; « Terminer » retire les contrôles immédiatement.
+- [ ] À observer et rapporter (Q1) : lors d'un échange, les contrôles ↑ / ↓ de la ligne qui monte
+      rejouent-ils leur élargissement ? Si oui, l'humain tranche Q1 (accepter ou backlog).
+- [ ] Mêmes vérifications (échanges, entrée, sortie) sous réduction des animations
+      (préférence **et** réglage système) : entrée et sortie instantanées, aucune ligne disparue.
+- [ ] Recherche dans `src/` : **aucun** `animate.leave` **ni** `rm-controls-leave` (code, styles et
+      specs) ; `rm-controls-collapse` absent de `_motion.scss`.
+- [ ] Fichiers modifiés par 15 ter limités à `category-sidebar.html`, `category-sidebar.spec.ts`
+      et `_motion.scss` ; `category-sidebar.ts` et `category-sidebar.scss` inchangés.
+- [ ] `category-sidebar.spec.ts` : cas « retrait après Terminer » adapté (assertion directe
+      `length === 0` après `whenStable`, sans simulation d'`animationend`) et cas de
+      non-régression « lignes conservées après échange » ajouté ; `ng test` vert.
 
 **Toutes**
 
@@ -1114,16 +1313,49 @@ l'animation visuelle :
   de la card « Données » ; critère vérifié par mesure DevTools (§ 6.10, § 10). `.html` inchangé,
   cas « Aucune catégorie » et mobile sans impact ; tâche 9 ter (13c).
 
+### Série 6 (actée — retour de test live et revue 13d)
+
+- **D24** (**validée par l'humain**) Durées du mode « Réorganiser » relevées par rapport au plan,
+  pour que les animations soient clairement visibles (retour de test live) : entrée des contrôles
+  ↑ / ↓ **500 ms** (`--motion-duration-emphasized`, plan : 250 ms), sortie **250 ms**
+  (`--motion-duration-medium`, plan : 150 ms), glissement de l'échange **500 ms**
+  (`--motion-duration-emphasized`, plan : 400 ms). Tokens existants, durées sous 600 ms. Sont
+  également validés (humain / reviewer) : `class="chip-row"` combiné à `[class]="swapClass(...)"`
+  et les `@keyframes` `rm-swap-*` / `rm-controls-*` déclarées hors du bloc gaté (§ 12.6). § 6.8
+  mis à jour. **Depuis D26** : la durée de sortie (250 ms) n'a plus d'objet (plus d'animation de
+  sortie des contrôles) ; entrée et glissement à 500 ms inchangés.
+
+### Série 7 (actée — question Q1 et bug de test live 13d)
+
+- **D25** (ex-Q1, **tranchée par l'humain**) Cas « Aucune catégorie » dans Paramètres > « Mes
+  catégories » (liste vide : la marge basse de `.empty` est annulée par Material, le texte
+  « Aucune catégorie. » touche le bouton « Nouvelle catégorie ») : **option (a)**, non corrigé à
+  l'étape 13 ; renvoyé au backlog (entrée déjà présente dans `docs/backlog.md`, section « Étape
+  18 — Audit de simplification », piste : `mat-card-actions { padding: 1rem }` et
+  `mat-list { padding-bottom: 0 }`). Tâche 9 ter et D23 inchangées ; l'option (b) (écart unique
+  dans la tâche 9 ter) est écartée.
+- **D26** (**validée par l'humain, option A**) Correction du bug de disparition des lignes de
+  `CategorySidebar` après ↑ / ↓ (§ 12.8) : **retrait du seul attribut
+  `animate.leave="rm-controls-leave"`** de `.chip-controls` dans `category-sidebar.html`. Sont
+  **conservés** : l'entrée animée des contrôles (classe statique `rm-controls-enter`, 500 ms), le
+  glissement de l'échange et le fondu actif / estompé. La sortie des contrôles en fin de mode
+  « Réorganiser » devient **immédiate** (comportement assumé par l'humain). `_motion.scss` :
+  suppression de `.rm-controls-leave` et des `@keyframes rm-controls-collapse`, devenues inutiles ;
+  la durée de sortie D24 (250 ms) n'a plus d'objet. `category-sidebar.ts` inchangé. Spec : cas
+  « retrait après Terminer » ramené à une assertion directe, sans simulation d'`animationend`.
+  Tâche 15 ter (13d), fichiers `category-sidebar.html`, `category-sidebar.spec.ts`,
+  `_motion.scss`. La variante « sortie pilotée par signal » (`controlsAnimation`,
+  `onControlsAnimationEnd`, `effect`) est **rejetée par l'humain** (trop lourde pour un gain
+  négligeable). Règle retenue pour la suite : pas d'`animate.leave` dans une vue imbriquée d'un
+  élément de `@for` déplaçable.
+
 ### Questions ouvertes
 
-- **Q1** (n'empêche pas l'implémentation de 13c) Cas « Aucune catégorie » : la marge basse de
-  `.empty` est annulée par la même règle Material → le texte « Aucune catégorie. » touche
-  actuellement le bouton (écart 0, à confirmer visuellement). Le corriger ?
-  - **(a)** Non, hors périmètre : entrée au backlog (étape 17 — retours d'usage).
-  - **(b)** Oui, dans la tâche 9 ter, avec un écart unique pour les deux cas : `mat-card-actions`
-    à `padding: 1rem` (padding haut 1rem) et `mat-list { padding-bottom: 0; }` → 16 px avant le
-    bouton, liste remplie ou vide, sans saut à la création de la première catégorie. Même fichier,
-    `.html` inchangé.
+- **Q1** Réélargissement prédit des contrôles de la ligne qui monte à chaque ↑ / ↓ (classe
+  statique `rm-controls-enter` rejouée à la réinsertion par `@for`, § 6.8 a, § 9). À constater au
+  test live de 15 ter. Proposition par défaut : **accepter** s'il n'est pas gênant ; sinon entrée
+  au backlog (étape 18), sans nouveau correctif dans l'étape 13. À trancher par l'humain après
+  observation ; ne bloque pas l'implémentation de 15 ter.
 
 ---
 
@@ -1198,8 +1430,153 @@ fermeture en fondu court sans coupure, en thème clair et sombre (§ 10, 13b).
   enfant de `mat-card-content`. L'écart réel est resté à 8 px (padding MDC de la liste).
 - **Erreur d'analyse du plan** : seuls les styles de la liste (`.mdc-list`) avaient été vérifiés,
   pas ceux de `MatCard` ; le cas vide était supposé à 16 px alors que la marge basse de `.empty`
-  est annulée par la même règle (écart réel 0, Q1). Le contrôle DevTools prévu par D22 portait sur
-  le padding de la liste, pas sur l'écart rendu.
+  est annulée par la même règle (écart réel 0 ; renvoyé au backlog, D25). Le contrôle DevTools
+  prévu par D22 portait sur le padding de la liste, pas sur l'écart rendu.
 - **Correction (D23)** : `mat-list { padding-bottom: 1rem; }` à la place de la marge (§ 6.10,
   tâche 9 ter). La mesure DevTools de l'écart rendu (16 px, identique à la card « Données ») devient
   un critère d'acceptation explicite (§ 10).
+
+### 12.6 Écarts constatés en 13d — validés par l'humain et le reviewer (D24)
+
+- **(a) Durées relevées** (retour de test live, **validé par l'humain**, D24) : entrée des
+  contrôles ↑ / ↓ **500 ms** (`--motion-duration-emphasized` ; plan : 250 ms, `medium`), sortie
+  **250 ms** (`--motion-duration-medium` ; plan : 150 ms, `short`), glissement de l'échange
+  **500 ms** (`--motion-duration-emphasized` ; plan : 400 ms, `long`). Motif : aux durées du plan,
+  l'élargissement des contrôles et le glissement n'étaient pas clairement perceptibles à vitesse
+  normale. § 6.8 et § 10 mis à jour. La durée de sortie n'a plus d'objet depuis D26 (sortie
+  immédiate).
+- **(b) `class="chip-row"` combiné à `[class]="swapClass(...)"`** : Angular fusionne la classe
+  statique et la liaison `[class]` ; la classe `chip-row` reste présente quelle que soit la valeur
+  de `swapClass` (y compris `''`). Aucun conflit : l'alternative `[class.xxx]` par classe, prévue
+  en repli au § 6.8, n'est pas nécessaire. **Validé.**
+- **(c) `@keyframes` `rm-swap-*` et `rm-controls-*` hors du bloc gaté** de `_motion.scss`, comme
+  les keyframes existantes (`rm-card-in`, `rm-theme-icon-in`, etc.). Sans effet sous réduction :
+  seules les classes qui les référencent sont gatées. Le § 6.8 les présentait dans le bloc gaté ;
+  corrigé. **Validé.** (Depuis D26, seule `rm-controls-expand` subsiste.)
+- **(d) Correction demandée par le reviewer** : § 12.7.
+- **(e) Renvoyé au backlog** : `lastMove` reste renseigné si la réduction des animations est
+  activée **pendant** un glissement (la classe `rm-swap-*` perd son animation, `animationend`
+  n'arrive jamais ; sans effet visible, état remis à `null` au prochain échange ou à la sortie du
+  mode). Entrée déjà ajoutée à `docs/backlog.md` ; non traité en 13d.
+
+### 12.7 Correction demandée par le reviewer 13d — implementer puis test-writer (tâche 15 bis)
+
+1. **Commentaire faux dans `src/styles/_motion.scss`** (~l. 236, règle `.rm-swap-from-below`) :
+   « la ligne cliquée passe au-dessus de sa voisine » est faux pour ↓, où c'est la **voisine**
+   (classe `from-below`, elle monte) qui porte le `z-index: 1`, la ligne cliquée descendant avec
+   `from-above`. Remplacer par un commentaire exact, par exemple : « la ligne qui monte passe
+   au-dessus de celle qui descend (ligne cliquée pour ↑, voisine pour ↓) ». **Aucune règle
+   modifiée** : le comportement (ligne montante au premier plan) est conservé. Par
+   l'implementer.
+2. **Trois cas prévus au § 8 et absents de `category-sidebar.spec.ts`**, ajoutés par le
+   test-writer :
+   - **Retrait de `.chip-controls` après « Terminer »** : entrer en mode, cliquer « Terminer »
+     (ou `toggleDragMode()`), `whenStable` ⇒ plus aucun `.chip-controls` dans le DOM (TestBed sans
+     moteur d'animation : retrait immédiat, aucune ligne bloquée). **À adapter en 15 ter (D26,
+     option A)** : retirer la simulation d'`animationend` `rm-controls-leave` (boucle « Filet »),
+     garder l'assertion directe `length === 0` après `whenStable` (§ 8).
+   - **`aria-label` mis à jour après un échange** : en mode, ↑ sur l'index 1 ⇒ après rendu, le
+     bouton ↑ de la ligne d'index 0 porte « Monter {nom de la catégorie déplacée} » et celui de la
+     ligne d'index 1 « Monter {nom de la voisine} » (idem « Descendre »).
+   - **Non-régression `filterToggled`** : clic sur un chip hors mode ⇒ `filterToggled` émis avec
+     l'id de la catégorie ; en mode réorganisation ⇒ rien d'émis.
+
+Vérification : `ng test` vert ; `npx prettier --write` puis `--check` sur `_motion.scss` et
+`category-sidebar.spec.ts` ; `ng lint` 0 erreur.
+
+### 12.8 Bug constaté en test live 13d — disparition d'une ligne après ↑ / ↓ (D26, tâche 15 ter)
+
+**Constat de l'humain** : en mode « Réorganiser », après un clic sur ↑ ou ↓, la catégorie déplacée
+**disparaît** de la liste des chips de la sidebar (qu'elle soit active ou estompée), alors qu'elle
+reste affichée dans les cards du dashboard ; après un aller-retour par Paramètres, les chips
+réapparaissent. Le glissement, le fondu actif / estompé et la sortie du mode sous réduction
+fonctionnent.
+
+**Ce que le constat établit déjà** : les données sont intactes (les cards du dashboard lisent le
+même signal `categoryService.categories` ; le retour par Paramètres recrée le composant sans
+toucher aux données et la ligne revient). Le problème est donc dans le **DOM / l'état de vue** de
+`CategorySidebar`, pas dans l'ordre ni dans le contenu de la liste.
+
+**Cause — établie par la lecture du code d'Angular 22.0.0**
+(`node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs`) :
+
+1. **Un échange de voisines = détacher puis réinsérer une ligne.** `reconcile()` (~l. 14093)
+   détecte l'échange de deux voisines et appelle `LiveCollection.swap()` (~l. 14061) : pour deux
+   index adjacents, `detach(endIdx)` puis `attach(startIdx, …)`. La ligne qui **finit au-dessus**
+   (cliquée pour ↑, voisine pour ↓) est détachée du DOM puis réinsérée ; l'autre ne bouge pas.
+2. **Le détachement exécute les `animate.leave` des vues imbriquées.** `detach` →
+   `removeViewFromDOM` → `applyToElementOrContainer` action 2 (~l. 4848) →
+   `runLeaveAnimationsWithCallback` (~l. 4694). La ligne `.chip-row` elle-même n'a pas de sortie,
+   mais `collectNestedViewAnimations` (~l. 4779) parcourt ses enfants, trouve le conteneur du
+   `@if (isDragMode())` et **exécute** l'`animate.leave="rm-controls-leave"` de la vue `@if`
+   (`collectAllViewLeaveAnimations`, ~l. 4797 → `runLeaveAnimations` / `animateLeaveClassRunner`,
+   ~l. 13926–13996) : la classe `rm-controls-leave` est posée sur les contrôles de la ligne, puis
+   une exécution différée est mise en file (`addToAnimationQueue`).
+3. **À la fin de cette sortie, la ligne entière est retirée du DOM.** Le rappel de l'action 2
+   (~l. 4853–4859) appelle `nativeRemoveNode` sur le nœud `.chip-row`, sauf si
+   `reusedNodes.has(rNode)`. Or `reusedNodes` n'est alimenté que par `cancelLeavingNodes`
+   (~l. 4196), appelé à la réinsertion (action 1, ~l. 4847), et uniquement pour les nœuds
+   enregistrés dans `leavingNodes` — ce qui n'arrive (~l. 4849–4851) que si la vue **de la ligne**
+   porte elle-même un `animate.leave` sur ce nœud. Ici l'animation est dans la vue `@if`
+   imbriquée : la réinsertion n'annule rien, et la ligne, pourtant réinsérée à sa nouvelle place,
+   est supprimée du DOM quand la sortie des contrôles se termine (250 ms + une frame, ou repli
+   `setTimeout` à 300 ms). De même, `clearDetachAnimationList` (~l. 14535) ne protège que les
+   animations de sortie de la vue de la ligne elle-même (`detachedLeaveAnimationFns`), vide ici.
+4. **Angular garde la vue comme attachée** (LView toujours dans le conteneur) : seul le nœud DOM
+   manque, d'où une ligne absente jusqu'à la recréation du composant (retour par Paramètres).
+5. **Invisible en TestBed** : `areAnimationSupported` (~l. 4140) exige
+   `document.documentElement.getAnimations`, absent de jsdom → `ɵɵanimateLeave` ne fait rien
+   (~l. 13911) ; la spec et la revue ne pouvaient pas le détecter, et **aucun test ne peut le
+   reproduire** (§ 8).
+
+**Hypothèses examinées et écartées** (lecture du code) :
+
+- *Écriture directe `categoryService.categories.set(...)` + input `categories`* : produit le bon
+  ordre avec les mêmes objets ; `reorder()` retrie ensuite dans le même ordre (aucun nouveau
+  déplacement). Données correctes (cards du dashboard à jour) → ne peut pas retirer un nœud.
+- *`[class]` fusionné avec `class="chip-row"`* : au pire, perte de la mise en page flex de la
+  ligne, pas sa disparition ; fusion déjà validée (D24 (b)).
+- *`position: relative` / `z-index: 1` des classes `rm-swap-*`* : la ligne qui disparaît est
+  justement celle qui porte `z-index: 1` (elle monte) → elle serait au-dessus, pas masquée ; les
+  classes sont retirées à l'`animationend`.
+- *`transition: background-color, opacity` sur `.mat-mdc-chip`* : transition vers les valeurs
+  finales (opacité 0.4 au minimum) ; ne masque pas la ligne entière, contrôles compris.
+- *Keyframes `rm-swap-*` sans `fill-mode`* : aucun état conservé après la fin.
+
+**Non vérifié (pas d'accès navigateur) — prédictions à confirmer** :
+
+- La lecture prédit que la ligne qui disparaît est toujours celle qui **monte** : la cliquée pour
+  ↑ (conforme au constat), la **voisine** pour ↓. Si, pour ↓, c'est bien la ligne cliquée qui
+  disparaît, l'explication du point 1 est à revoir sur ce sens — la correction D26 couvre les deux
+  cas, puisqu'elle supprime toute sortie Angular de la ligne.
+- Juste avant la disparition, les flèches de la ligne qui monte devraient se replier (classe
+  `rm-controls-leave` posée par le point 2).
+- Sous réduction des animations, le même bug devrait se produire (presque immédiatement) :
+  `animate.leave` ne dépend pas de `MotionService` (seul le jeton Angular `ANIMATIONS_DISABLED`
+  le désactive, non fourni) ; seule la durée change.
+- Il n'a pas été vérifié s'il s'agit d'un bug connu, corrigé dans un correctif ultérieur
+  d'Angular ; aucune mise à jour de dépendance n'est proposée.
+- Après la correction, la classe statique `rm-controls-enter` devrait rejouer l'élargissement des
+  contrôles sur la ligne réinsérée à chaque échange (effet jusqu'ici masqué par le bug) : à
+  observer au test live (Q1, § 11).
+
+**Correction retenue (D26, option A, validée par l'humain)** — retirer **uniquement**
+`animate.leave="rm-controls-leave"` de `.chip-controls` : plus aucune sortie gérée par Angular sur
+une vue imbriquée de la ligne, donc plus de retrait parasite de `.chip-row`. L'entrée animée
+(`rm-controls-enter`), le glissement et le fondu actif / estompé sont conservés ; la sortie des
+contrôles en fin de mode devient immédiate (assumé par l'humain). `.rm-controls-leave` et
+`@keyframes rm-controls-collapse` sont supprimées de `_motion.scss` ; la durée de sortie D24
+(250 ms) n'a plus d'objet.
+
+Alternatives écartées : (1) **sortie pilotée par signal** (`controlsAnimation`,
+`onControlsAnimationEnd`, `effect` de fin sous réduction, classe d'entrée retirée après
+l'élargissement) — **rejetée par l'humain** : trop lourde pour un gain négligeable ;
+(2) déplacer `animate.leave` sur la ligne elle-même — protégé en théorie par
+`cancelLeavingNodes`, mais animerait la sortie de la ligne et non des contrôles, et reste
+invérifiable en spec ; (3) contrôles toujours présents avec transition de largeur et `inert` —
+change les specs existantes (« masque les boutons hors mode ») et ajoute de la gestion
+d'accessibilité.
+
+Fichiers : `category-sidebar.html`, `category-sidebar.spec.ts`, `_motion.scss`.
+`category-sidebar.ts` et `category-sidebar.scss` inchangés. Tests : § 8 (D26). Critères : § 10
+(13d — correction D26). Risques : § 9. Preuve : critère visuel humain uniquement.

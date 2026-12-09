@@ -1,7 +1,7 @@
 # RemindMe — Roadmap (tâches restantes)
 
-> **Avancement** : étapes 1 à 12 terminées (dashboard, formulaires, CI/CD, calendrier, paramètres & profil).
-> **Prochaine étape** : Étape 13 — Animations & Micro-interactions.
+> **Avancement** : étapes 1 à 13 terminées (dashboard, formulaires, CI/CD, calendrier, paramètres & profil, animations).
+> **Prochaine étape** : Étape 14 — Adaptation de l'interface pour utilisation d'autres appareils (mobile friendly).
 
 ---
 
@@ -37,11 +37,13 @@
 
 ## Étape 13 — Animations & Micro-interactions
 
-- [ ] Animation d'entrée des cards dashboard (stagger 60ms)
-- [ ] Animation de validation « marquer comme fait » (coche + scale + fade)
-- [ ] Transition de route (fade entre les pages)
-- [ ] Animation d'ouverture des modales de formulaire
-- [ ] Fondu sur l'avatar du header lors de son changement (masque le bref passage à l'icône `account_circle` pendant une remise à zéro des données)
+- [x] Animation d'entrée des cards dashboard (stagger 60ms)
+- [x] Animation de validation « marquer comme fait » (coche + scale + fade)
+- [x] Transition de route (fade entre les pages)
+- [x] Animation d'ouverture des modales de formulaire
+- [x] Fondu sur l'avatar du header lors de son changement (masque le bref passage à l'icône `account_circle` pendant une remise à zéro des données)
+
+> **Note** : livrée en 4 sous-étapes (13a socle, 13b transitions, 13c micro-interactions, 13d réorganisation des catégories). Ajouts hors liste initiale : préférence « Réduire les animations » dans les Paramètres (stockée dans le profil, donc exportée/importée), animation de l'icône du bouton thème, animation de la réorganisation des catégories, espacements des cards et de « Mes catégories », `aria-label` des boutons ↑/↓. Aucun `@angular/animations` ni `animate.leave` : ce dernier faisait disparaître la ligne déplacée par `@for` (voir `docs/plans/etape-13-animations.md` § 12.8). Le plan et les points reportés sont dans `docs/plans/etape-13-animations.md` et `docs/backlog.md`.
 
 ---
 

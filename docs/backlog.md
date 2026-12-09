@@ -41,6 +41,22 @@ Une entrée traitée est cochée, avec la référence du commit.
   par test-writer.
   *Origine : revue des modifications hors workflow, étape 12 (commit `b12ebf0`).*
 
+- [ ] **`calendar.spec.ts` : tests dépendants du fuseau horaire entre minuit et 1 h (heure locale UTC+1)**
+  Le spec calcule « aujourd'hui » avec `new Date().toISOString().split('T')[0]` (date UTC) alors que
+  l'application raisonne en date locale. Entre 00:00 et 01:00 en heure locale (UTC+1), la date UTC
+  est celle de la veille : 8 tests échouent (colorisation par catégorie, `todayActivities`). Constaté
+  le 2026-12-10 à 00:02 ; la suite passe en entier avec `TZ=UTC` (457 tests). Aucun lien avec
+  l'étape 13. Piste : un helper de test qui formate la date locale (année, mois, jour locaux) à la
+  place de `toISOString()`, ou des dates figées via `vi.setSystemTime`.
+  *Origine : lancement des tests de la 13d, étape 13.*
+
+- [ ] **Tests : configurer un fuseau horaire fixe**
+  Rendre la suite indépendante du fuseau de la machine et de l'heure de lancement : fixer `TZ`
+  (par exemple `UTC` ou `Europe/Paris`) pour `ng test`, dans `src/test-setup.ts` (avant tout usage
+  de `Date`) ou dans le script de test, de façon identique en local et en CI. À faire avec la
+  correction du spec du calendrier ci-dessus.
+  *Origine : consigne « tests indépendants du fuseau horaire », bilan étape 13.*
+
 ## Étape 17 — Retours d'usage
 
 - [ ] **Animation de validation au calendrier**
@@ -103,13 +119,3 @@ Une entrée traitée est cochée, avec la référence du commit.
   traiter ensemble, par exemple en remettant l'état à zéro quand `MotionService.reducedMotion()`
   passe à `true`. À traiter lors d'une étape de nettoyage / optimisation.
   *Origine : revue 13d, étape 13.*
-
-- [ ] **`calendar.spec.ts` : tests dépendants du fuseau horaire entre minuit et 1 h (heure locale UTC+1)**
-  Le spec calcule « aujourd'hui » avec `new Date().toISOString().split('T')[0]` (date UTC) alors que
-  l'application raisonne en date locale. Entre 00:00 et 01:00 en heure locale (UTC+1), la date UTC
-  est celle de la veille : 8 tests échouent (colorisation par catégorie, `todayActivities`). Constaté
-  le 2026-12-10 à 00:02 ; la suite passe en entier avec `TZ=UTC` (457 tests). Aucun lien avec
-  l'étape 13. Piste : un helper de test qui formate la date locale (année, mois, jour locaux) à la
-  place de `toISOString()`, ou des dates figées via `vi.setSystemTime`. À traiter lors d'une étape
-  de nettoyage / optimisation (étape 16 : tests).
-  *Origine : lancement des tests de la 13d, étape 13.*

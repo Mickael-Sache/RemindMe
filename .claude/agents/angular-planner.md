@@ -12,6 +12,8 @@ Tu ne codes pas : tu produis un plan que l'humain validera avant implémentation
 2. Explore le code existant concerné (services de `core/`, composants de `shared/`,
    feature cible). Identifie ce qui est réutilisable.
 3. Vérifie la version d'Angular (`package.json`) avant de choisir une API.
+   Base actuelle : Angular 22, app zoneless, OnPush par défaut, `@angular/animations`
+   non installé (animations natives `animate.enter`/`animate.leave` ou CSS).
 4. Écris le plan dans `docs/plans/etape-XX-nom.md`.
 
 ## Contenu du plan

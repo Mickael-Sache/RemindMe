@@ -1,6 +1,18 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { remindmeDB } from '@core/db/app-db';
+import {
+  BACKUP_FORMAT,
+  BACKUP_VERSION,
+  BackupEnvelope,
+  ImportResult,
+} from '@core/models/backup.model';
 import { Category } from '@core/models/category.model';
+import { User } from '@core/models/user.model';
+import { ActivityService } from './activity.service';
+import { parseBackup } from './backup-validator';
+import { CategoryService } from './category.service';
+import { ThemeService } from './theme.service';
+import { UserService } from './user.service';
 
 const DEFAULT_CATEGORIES: Omit<Category, 'id'>[] = [
   { name: 'Maison', icon: 'home', color: 'oklch(0.70 0.14 145)', order: 1 },
@@ -12,10 +24,29 @@ const DEFAULT_CATEGORIES: Omit<Category, 'id'>[] = [
   { name: 'Admin', icon: 'description', color: 'oklch(0.65 0.10 280)', order: 7 },
 ];
 
+export const DEFAULT_USER: Omit<User, 'id'> = {
+  name: 'Utilisateur',
+  avatar: '😊',
+  theme: 'dark',
+  notificationsEnabled: false,
+};
+
+export class BackupValidationError extends Error {
+  constructor(readonly errors: string[]) {
+    super(errors[0] ?? 'Fichier invalide');
+    this.name = 'BackupValidationError';
+  }
+}
+
 @Injectable({
   providedIn: 'root',
 })
 export class StorageService {
+  private readonly categoryService = inject(CategoryService);
+  private readonly activityService = inject(ActivityService);
+  private readonly userService = inject(UserService);
+  private readonly themeService = inject(ThemeService);
+
   async initializeDefaults(): Promise<void> {
     // Reinforced persistance (avoid clear db from browser)
     if (navigator.storage?.persist) {
@@ -33,12 +64,7 @@ export class StorageService {
 
     // Default user profile creation if empty
     if (userCount === 0) {
-      await remindmeDB.users.add({
-        name: 'Utilisateur',
-        avatar: '😊',
-        theme: 'dark',
-        notificationsEnabled: false,
-      });
+      await remindmeDB.users.add({ ...DEFAULT_USER });
     }
   }
 
@@ -49,32 +75,82 @@ export class StorageService {
       remindmeDB.users.toArray(),
     ]);
 
-    return JSON.stringify({ categories, activities, users }, null, 2);
+    const envelope: BackupEnvelope = {
+      format: BACKUP_FORMAT,
+      version: BACKUP_VERSION,
+      exportedAt: new Date().toISOString(),
+      categories,
+      activities,
+      users,
+    };
+    return JSON.stringify(envelope, null, 2);
   }
 
-  async importFromJson(json: string): Promise<void> {
-    const data = JSON.parse(json);
+  async importFromJson(json: string): Promise<ImportResult> {
+    // Full validation BEFORE any write
+    const result = parseBackup(json);
+    if (!result.ok) {
+      throw new BackupValidationError(result.errors);
+    }
+    const { categories, activities, users } = result.data;
+    const defaultProfileCreated = users.length === 0;
 
     await remindmeDB.transaction(
-      'rw', // Transaction mode
-      remindmeDB.categories, // Table #1
-      remindmeDB.activities, // Table #2
-      remindmeDB.users, // Table #3
+      'rw',
+      remindmeDB.categories,
+      remindmeDB.activities,
+      remindmeDB.users,
       async () => {
-        // Clear tables
         await remindmeDB.categories.clear();
         await remindmeDB.activities.clear();
         await remindmeDB.users.clear();
 
-        // Add in Bulk
-        await remindmeDB.categories.bulkAdd(data.categories);
-        await remindmeDB.activities.bulkAdd(data.activities);
-        await remindmeDB.users.bulkAdd(data.users);
+        await remindmeDB.categories.bulkAdd(categories);
+        await remindmeDB.activities.bulkAdd(activities);
+        if (defaultProfileCreated) {
+          await remindmeDB.users.add({ ...DEFAULT_USER });
+        } else {
+          await remindmeDB.users.bulkAdd(users);
+        }
       }
     );
+
+    await this.reloadAll();
+    return { defaultProfileCreated };
   }
 
   async clearAll(): Promise<void> {
-    await Promise.all([remindmeDB.categories.clear(), remindmeDB.activities.clear()]);
+    await remindmeDB.transaction(
+      'rw',
+      remindmeDB.categories,
+      remindmeDB.activities,
+      remindmeDB.users,
+      async () => {
+        await remindmeDB.categories.clear();
+        await remindmeDB.activities.clear();
+        await remindmeDB.users.clear();
+      }
+    );
+    this.userService.resetState();
+  }
+
+  async resetToDefaults(): Promise<void> {
+    await this.clearAll();
+    this.themeService.clearStoredTheme();
+    await this.initializeDefaults();
+    await this.reloadAll();
+  }
+
+  // Reload signals from db, then apply the profile theme
+  private async reloadAll(): Promise<void> {
+    await Promise.all([
+      this.categoryService.loadAll(),
+      this.activityService.loadAll(),
+      this.userService.getUser(),
+    ]);
+    const user = this.userService.currentUser();
+    if (user) {
+      this.themeService.applyTheme(user.theme);
+    }
   }
 }

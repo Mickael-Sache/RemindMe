@@ -8,6 +8,15 @@ import { ReminderService } from './reminder.service';
 export class NotificationService {
   private reminderService = inject(ReminderService);
 
+  isSupported(): boolean {
+    return 'Notification' in window;
+  }
+
+  // Passive read, never triggers a prompt
+  permissionState(): NotificationPermission | 'unsupported' {
+    return this.isSupported() ? Notification.permission : 'unsupported';
+  }
+
   async requestPermission(): Promise<boolean> {
     if (!('Notification' in window)) return false;
     const permission = await Notification.requestPermission();

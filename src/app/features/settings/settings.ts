@@ -1,25 +1,12 @@
 import { Component } from '@angular/core';
+import { ProfileSection } from './components/profile-section/profile-section';
+import { PreferencesSection } from './components/preferences-section/preferences-section';
 
 @Component({
   selector: 'app-settings',
   standalone: true,
-  template: `
-    <div class="page-placeholder">
-      <h2>Settings</h2>
-      <p>Work in progress</p>
-    </div>
-  `,
-  styles: [
-    `
-      .page-placeholder {
-        padding: 2rem;
-        text-align: center;
-        color: var(--text-secondary);
-      }
-    `,
-  ],
-  //imports: [],
-  //templateUrl: './settings.html',
-  //styleUrl: './settings.scss',
+  imports: [ProfileSection, PreferencesSection],
+  templateUrl: './settings.html',
+  styleUrl: './settings.scss',
 })
 export class Settings {}

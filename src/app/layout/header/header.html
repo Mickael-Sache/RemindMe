@@ -27,15 +27,31 @@
     <button
       mat-icon-button
       routerLink="/settings"
-      matTooltip="Profil & paramètres"
-      aria-label="Profil"
+      matTooltip="Profil et paramètres"
+      [attr.aria-label]="profileLabel()"
       class="avatar-btn"
     >
-      <mat-icon>account_circle</mat-icon>
+      @switch (avatarKind()) {
+        @case ('image') {
+          <img class="avatar-img" [src]="user()!.avatar" alt="" />
+        }
+        @case ('emoji') {
+          <span class="avatar-emoji" aria-hidden="true">{{ user()!.avatar }}</span>
+        }
+        @default {
+          <mat-icon>account_circle</mat-icon>
+        }
+      }
     </button>
 
     <!-- Toggle Dark/Light -->
-    <button mat-icon-button (click)="themeService.toggleTheme()">
+    <button
+      mat-icon-button
+      (click)="onToggleTheme()"
+      [attr.aria-label]="
+        themeService.currentTheme() === 'light' ? 'Passer en thème sombre' : 'Passer en thème clair'
+      "
+    >
       <mat-icon>
         {{ themeService.currentTheme() === 'light' ? 'dark_mode' : 'light_mode' }}
       </mat-icon>

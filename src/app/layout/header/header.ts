@@ -1,11 +1,14 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatBadgeModule } from '@angular/material/badge';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { ThemeService } from '@core/services/theme.service';
 import { ActivityService } from '@core/services/activity.service';
+import { AvatarService } from '@core/services/avatar.service';
+import { UserService } from '@core/services/user.service';
 
 @Component({
   selector: 'app-header',
@@ -18,4 +21,28 @@ export class Header {
   // Inject ThemeService into header
   themeService = inject(ThemeService);
   activityService = inject(ActivityService);
+  private readonly userService = inject(UserService);
+  private readonly avatarService = inject(AvatarService);
+  private readonly snackBar = inject(MatSnackBar);
+
+  readonly user = this.userService.currentUser;
+
+  readonly avatarKind = computed<'image' | 'emoji' | 'none'>(() => {
+    const avatar = this.user()?.avatar;
+    if (!avatar) return 'none';
+    return this.avatarService.isImageAvatar(avatar) ? 'image' : 'emoji';
+  });
+
+  readonly profileLabel = computed(() => {
+    const user = this.user();
+    return user ? `Profil et paramètres de ${user.name}` : 'Profil et paramètres';
+  });
+
+  async onToggleTheme(): Promise<void> {
+    try {
+      await this.themeService.toggleTheme();
+    } catch {
+      this.snackBar.open('Erreur lors de la sauvegarde du thème.', 'OK', { duration: 4000 });
+    }
+  }
 }

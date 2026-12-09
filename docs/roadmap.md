@@ -22,13 +22,14 @@
 
 ## Étape 12 — Paramètres & Profil
 
-- [ ] Formulaire de profil : nom, avatar (upload image ou emoji)
-- [ ] Toggle thème light/dark (lié à `ThemeService`)
-- [ ] Toggle notifications on/off (lié à `NotificationService.requestPermission()`)
+- [x] Formulaire de profil : nom, avatar (upload image ou emoji)
+- [x] Toggle thème light/dark (lié à `ThemeService`)
+- [x] Toggle notifications on/off (lié à `NotificationService.requestPermission()`)
 - [ ] Section « Mes catégories » : liste avec boutons éditer / supprimer
 - [ ] Suppression sur la card du dashboard la possibilité d'éditer une catégorie
 - [ ] Section « Données » : export JSON, import JSON, remise à zéro
 - [ ] Confirmation avant suppression ou reset (`ConfirmDialogComponent`)
+- [x] Afficher l'avatar du profil dans le header (à la place de l'icône `account_circle`)
 
 ---
 
@@ -68,11 +69,13 @@
 
 - [ ] Corriger toutes les erreurs ESLint restantes (`ng lint`)
 - [ ] Ajouter `src/test-setup.ts` dans `tsconfig.spec.json` (supprimer le warning)
+- [ ] Réduire le bundle initial sous le budget de `angular.json` (916 kB mesurés pour 500 kB autorisés au build prod de l'étape 12a)
 - [ ] Tests unitaires `ActivityService` : add, markAsDone, getOverdue
 - [ ] Tests unitaires `ReminderService` : daysUntilDue (passé, présent, futur)
 - [ ] Tests unitaires `StorageService` : export/import JSON round-trip
 - [ ] Vérifier les contrastes couleur WCAG AA (colourcontrast.cc)
 - [ ] Ajouter `aria-label` sur tous les boutons sans texte visible
+- [ ] `CategoryDialog` : afficher les erreurs Dexie via `MatSnackBar` et ajouter les `aria-label` manquants sur ses boutons icône
 - [ ] Tester la navigation au clavier (Tab, Entrée, Échap sur les modales)
 - [ ] Prendre la capture d'écran dashboard (`docs/screenshots/dashboard-dark.png`)
 - [ ] Mettre à jour le README (retirer le placeholder de screenshot)
@@ -83,6 +86,13 @@
 
 - [ ] Mettre à message sur le dashboard quand aucune activité n'a été créer avec rappel du bouton d'ajout d'une activité
 - [ ] Colorisation dans le calendrier par catégorie pour les activités affichés (rappel vis à vis du calendrier)
+
+---
+
+## Étape 18 — Audit de simplification
+
+- [ ] Audit de simplification du code une fois la roadmap terminée (réutilisation, code mort, lisibilité)
+- [ ] `ConfirmDialog` : remplacer la `Promise` manuelle de `openConfirmDialog` par `firstValueFrom(ref.afterClosed())` (remarque de revue 12a)
 
 ---
 

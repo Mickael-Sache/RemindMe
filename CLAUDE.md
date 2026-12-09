@@ -3,7 +3,7 @@
 PWA de rappels d'activités récurrentes (chaque activité a un cycle en jours et une date
 de dernière réalisation). 100 % locale : pas de backend, données dans IndexedDB.
 
-Roadmap : `docs/roadmap.md` — étapes 1 à 11 terminées, **reste 12 à 17**.
+Roadmap : `docs/roadmap.md` — étapes 1 à 11 terminées, **reste 12 à 18**.
 
 ## Stack
 

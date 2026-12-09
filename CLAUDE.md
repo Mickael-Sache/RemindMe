@@ -3,7 +3,7 @@
 PWA de rappels d'activités récurrentes (chaque activité a un cycle en jours et une date
 de dernière réalisation). 100 % locale : pas de backend, données dans IndexedDB.
 
-Roadmap : `docs/roadmap.md` — étapes 1 à 12 terminées, **reste 13 à 18**.
+Roadmap : `docs/roadmap.md` — étapes 1 à 13 terminées, **reste 14 à 18**.
 
 ## Stack
 
@@ -69,6 +69,12 @@ Règles d'architecture :
   ne jamais utiliser `ChangeDetectionStrategy.Eager`.
   Ne pas refactorer le code existant sans que ce soit demandé.
 - App zoneless : pas de `NgZone` ni de `zone.js` ; l'état réactif passe par les signals.
+- Pas d'`animate.leave` sous un `@for` déplaçable : Angular supprime la ligne déplacée à la fin
+  de la sortie (bug étape 13d).
+- Un état piloté par `animationend` est remis à zéro quand la réduction des mouvements est
+  activée (`MotionService.reducedMotion()`).
+- Toute API du navigateur qui peut échouer (`localStorage`, `Notification`, `FileReader`)
+  est sous `try/catch`.
 - Reactive Forms typés. Pas de `any`.
 - Appels Dexie toujours `await`és, erreurs captées et affichées via `MatSnackBar`.
 - Textes UI en français, dates en `fr-FR`.
@@ -92,8 +98,6 @@ Règles d'architecture :
 
 ## Points d'attention des étapes restantes
 
-- **13 Animations** : `@angular/animations` n'est pas installé — utiliser `animate.enter` /
-  `animate.leave` natifs ou du CSS. Respecter `prefers-reduced-motion`.
 - **14 Mobile** : adapter le dashboard, le calendrier et les paramètres à l'usage mobile.
 - **15 PWA** : enregistrer `provideServiceWorker` (commenté dans `app.config.ts`).
   Le SW est inactif sous `ng serve` — tester uniquement sur build prod.
@@ -125,8 +129,19 @@ Règles :
   le critère de fin.
 - Chaque agent rend un résumé de 15 lignes max (fichiers modifiés, décisions, points ouverts).
 - La session principale orchestre et ne modifie ni le code, ni les tests, ni les styles.
-  Toute modification, même mineure ou visuelle, passe par angular-implementer puis par le
-  reviewer. Toute modification de plan passe par angular-planner.
+  Exception : elle peut modifier la doc de pilotage (`CLAUDE.md`, `docs/roadmap.md`,
+  `docs/backlog.md`) sur décision explicite de l'humain, et faire des diagnostics en lecture
+  et en exécution. Rien d'autre.
+- Deux voies :
+  - **Voie normale** (nouvelle fonctionnalité, logique, service, schéma Dexie, plusieurs
+    composants) : planner, validation, implementer, test-writer, reviewer (pipeline ci-dessus).
+  - **Voie rapide** (retouche visuelle ou correction locale : styles ou template, 3 fichiers
+    maximum, sans logique ni données) : angular-implementer directement, avec une consigne
+    courte, puis vérification visuelle humaine. Reviewer uniquement si du TypeScript a été
+    modifié. Ni planner ni test-writer.
+  - En cas de doute sur la voie, demande à l'humain avant de lancer un agent.
+- Le planner est lancé une fois par étape ou sous-étape. Les retouches du plan sont regroupées
+  en une seule passe, en reprenant le planner existant plutôt qu'en lancer un nouveau.
 - Seuls les points bloquants déclenchent une boucle de correction. Les mineurs sont présentés
   à l'humain, qui décide : une passe unique de l'implementer, ou un ajout à `docs/backlog.md`.
 - Annonce clairement le début et la fin de chaque agent qui modifie des fichiers. Aucun commit
@@ -138,7 +153,8 @@ Règles :
 - [ ] `ng test` : vert
 - [ ] `ng build --configuration=production` : OK
 - [ ] reviewer : aucun point bloquant
-- [ ] vérification visuelle par l'humain (`ng serve`), en thème clair et sombre
+- [ ] vérification visuelle par l'humain (`ng serve`), en thème clair et sombre.
+      Pour toute animation, elle est **bloquante** : jsdom n'exécute ni CSS ni animations
 - [ ] mise à jour de la roadmap proposée
 
 ## Git

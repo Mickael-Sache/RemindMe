@@ -46,3 +46,7 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Claude local configuration
+CLAUDE.local.md
+.claude/settings.local.json

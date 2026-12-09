@@ -1,0 +1,44 @@
+<mat-card appearance="outlined" role="region" aria-labelledby="categories-title">
+  <mat-card-header>
+    <mat-card-title><h2 id="categories-title">Mes catégories</h2></mat-card-title>
+  </mat-card-header>
+  <mat-card-content>
+    @if (categories().length === 0) {
+      <p class="empty">Aucune catégorie.</p>
+    } @else {
+      <mat-list>
+        @for (category of categories(); track category.id) {
+          <mat-list-item class="category-item">
+            <app-category-badge matListItemAvatar [category]="category" size="medium" />
+            <span matListItemTitle>{{ category.name }}</span>
+            <span matListItemLine>{{ countLabel(category) }}</span>
+            <span matListItemMeta class="actions">
+              <button
+                mat-icon-button
+                type="button"
+                [attr.aria-label]="'Modifier la catégorie ' + category.name"
+                (click)="onEdit(category)"
+              >
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button
+                mat-icon-button
+                type="button"
+                [attr.aria-label]="'Supprimer la catégorie ' + category.name"
+                (click)="onDelete(category)"
+              >
+                <mat-icon>delete</mat-icon>
+              </button>
+            </span>
+          </mat-list-item>
+        }
+      </mat-list>
+    }
+  </mat-card-content>
+  <mat-card-actions>
+    <button matButton="outlined" type="button" (click)="onAdd()">
+      <mat-icon>add</mat-icon>
+      Nouvelle catégorie
+    </button>
+  </mat-card-actions>
+</mat-card>

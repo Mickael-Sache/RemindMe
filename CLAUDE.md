@@ -3,7 +3,7 @@
 PWA de rappels d'activités récurrentes (chaque activité a un cycle en jours et une date
 de dernière réalisation). 100 % locale : pas de backend, données dans IndexedDB.
 
-Roadmap : `docs/roadmap.md` — étapes 1 à 11 terminées, **reste 12 à 17**.
+Roadmap : `docs/roadmap.md` — étapes 1 à 12 terminées, **reste 13 à 18**.
 
 ## Stack
 
@@ -65,6 +65,8 @@ Règles d'architecture :
 - Textes UI en français, dates en `fr-FR`.
 - Accessibilité : `aria-label` sur tout bouton icône, Échap ferme les dialogs,
   contraste WCAG AA.
+- Suppressions et reset passent toujours par `ConfirmDialog` (`openConfirmDialog`).
+- `Notification.requestPermission()` uniquement suite à un clic, jamais au chargement.
 - Ne pas ajouter de dépendance npm sans le signaler explicitement dans le résumé.
 
 ## Données (Dexie)
@@ -76,12 +78,6 @@ Règles d'architecture :
 
 ## Points d'attention des étapes restantes
 
-- **12 Paramètres** : `Notification.requestPermission()` uniquement suite à un clic
-  (toggle), jamais au chargement. Reset et suppressions passent par `ConfirmDialog`.
-  Le plan doit traiter :
-  - la validation (structure + types) dans `StorageService.importFromJson`, absente aujourd'hui ;
-  - l'implémentation de `ConfirmDialog` (actuellement une coquille vide) ;
-  - `StorageService.clearAll()`, qui doit aussi vider la table `users`.
 - **13 Animations** : `@angular/animations` n'est pas installé — utiliser `animate.enter` /
   `animate.leave` natifs ou du CSS. Respecter `prefers-reduced-motion`.
 - **14 Mobile** : adapter le dashboard, le calendrier et les paramètres à l'usage mobile.
@@ -93,6 +89,7 @@ Règles d'architecture :
   `StorageService` ; base Dexie (fake-indexeddb) supprimée/recréée entre chaque test.
 - **17 Retours d'usage** : message d'état vide sur le dashboard (rappel du bouton d'ajout),
   colorisation du calendrier par catégorie.
+- **18 Audit de simplification** : une fois la roadmap terminée ; ne pas simplifier avant.
 
 ## Workflow multi-agents
 

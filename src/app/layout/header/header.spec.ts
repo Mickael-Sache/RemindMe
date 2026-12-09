@@ -1,23 +1,175 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { provideRouter } from '@angular/router';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { remindmeDB } from '@core/db/app-db';
+import { User } from '@core/models/user.model';
+import { Theme, ThemeService } from '@core/services/theme.service';
+import { UserService } from '@core/services/user.service';
 import { Header } from './header';
+
+const USER: User = {
+  id: 1,
+  name: 'Alice',
+  avatar: '🦊',
+  theme: 'light',
+  notificationsEnabled: false,
+};
+const IMAGE_AVATAR = 'data:image/webp;base64,AAAA';
 
 describe('Header', () => {
   let component: Header;
   let fixture: ComponentFixture<Header>;
+  let currentUser: ReturnType<typeof signal<User | null>>;
+  let currentTheme: ReturnType<typeof signal<Theme>>;
+  let toggleTheme: ReturnType<typeof vi.fn>;
+  let snackOpen: ReturnType<typeof vi.fn>;
+
+  const el = (): HTMLElement => fixture.nativeElement as HTMLElement;
+  const profileButton = (): HTMLButtonElement =>
+    el().querySelector('.avatar-btn') as HTMLButtonElement;
+  const themeButton = (): HTMLButtonElement =>
+    Array.from(el().querySelectorAll('.header-actions button')).find(b =>
+      /thème/.test(b.getAttribute('aria-label') ?? '')
+    ) as HTMLButtonElement;
+
+  async function render(): Promise<void> {
+    fixture.detectChanges();
+    await fixture.whenStable();
+  }
 
   beforeEach(async () => {
+    currentUser = signal<User | null>(null);
+    currentTheme = signal<Theme>('light');
+    toggleTheme = vi.fn().mockResolvedValue(undefined);
+    snackOpen = vi.fn();
+
     await TestBed.configureTestingModule({
       imports: [Header],
-      providers: [provideRouter([])],
+      providers: [
+        provideRouter([]),
+        { provide: UserService, useValue: { currentUser: currentUser.asReadonly() } },
+        { provide: ThemeService, useValue: { currentTheme, toggleTheme } },
+        { provide: MatSnackBar, useValue: { open: snackOpen } },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Header);
     component = fixture.componentInstance;
-    await fixture.whenStable();
+    await render();
+  });
+
+  afterEach(async () => {
+    vi.restoreAllMocks();
+    await remindmeDB.delete();
+    await remindmeDB.open();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('avatar', () => {
+    it('sans profil : icône account_circle et libellé générique', () => {
+      expect(component.avatarKind()).toBe('none');
+      expect(profileButton().querySelector('mat-icon')?.textContent).toContain('account_circle');
+      expect(profileButton().querySelector('img')).toBeNull();
+      expect(profileButton().querySelector('.avatar-emoji')).toBeNull();
+      expect(profileButton().getAttribute('aria-label')).toBe('Profil et paramètres');
+    });
+
+    it('profil avec avatar vide : repli account_circle', async () => {
+      currentUser.set({ ...USER, avatar: '' });
+      await render();
+      expect(component.avatarKind()).toBe('none');
+      expect(profileButton().querySelector('mat-icon')?.textContent).toContain('account_circle');
+    });
+
+    it("avatar emoji : affiché, masqué aux lecteurs d'écran", async () => {
+      currentUser.set({ ...USER });
+      await render();
+
+      expect(component.avatarKind()).toBe('emoji');
+      const span = profileButton().querySelector('.avatar-emoji') as HTMLElement;
+      expect(span.textContent).toContain('🦊');
+      expect(span.getAttribute('aria-hidden')).toBe('true');
+      expect(profileButton().querySelector('mat-icon')).toBeNull();
+      expect(profileButton().querySelector('img')).toBeNull();
+    });
+
+    it('avatar image : <img> avec src et alt vide', async () => {
+      currentUser.set({ ...USER, avatar: IMAGE_AVATAR });
+      await render();
+
+      expect(component.avatarKind()).toBe('image');
+      const img = profileButton().querySelector('img.avatar-img') as HTMLImageElement;
+      expect(img).not.toBeNull();
+      expect(img.getAttribute('src')).toBe(IMAGE_AVATAR);
+      expect(img.getAttribute('alt')).toBe('');
+      expect(profileButton().querySelector('.avatar-emoji')).toBeNull();
+      expect(profileButton().querySelector('mat-icon')).toBeNull();
+    });
+
+    it('se met à jour quand le signal currentUser change (emoji -> image -> aucun)', async () => {
+      currentUser.set({ ...USER });
+      await render();
+      expect(profileButton().querySelector('.avatar-emoji')).not.toBeNull();
+
+      currentUser.set({ ...USER, avatar: IMAGE_AVATAR });
+      await render();
+      expect(profileButton().querySelector('img')).not.toBeNull();
+      expect(profileButton().querySelector('.avatar-emoji')).toBeNull();
+
+      currentUser.set(null);
+      await render();
+      expect(profileButton().querySelector('mat-icon')?.textContent).toContain('account_circle');
+    });
+  });
+
+  describe('libellé du bouton profil', () => {
+    it("inclut le nom de l'utilisateur", async () => {
+      currentUser.set({ ...USER, name: 'Bob' });
+      await render();
+      expect(profileButton().getAttribute('aria-label')).toBe('Profil et paramètres de Bob');
+      expect(component.profileLabel()).toContain('Bob');
+    });
+
+    it('suit le changement de nom', async () => {
+      currentUser.set({ ...USER });
+      await render();
+      currentUser.set({ ...USER, name: 'Zoé' });
+      await render();
+      expect(profileButton().getAttribute('aria-label')).toContain('Zoé');
+    });
+  });
+
+  describe('bouton thème', () => {
+    it('a un aria-label selon le thème courant', async () => {
+      expect(themeButton().getAttribute('aria-label')).toBe('Passer en thème sombre');
+      expect(themeButton().querySelector('mat-icon')?.textContent).toContain('dark_mode');
+
+      currentTheme.set('dark');
+      await render();
+      expect(themeButton().getAttribute('aria-label')).toBe('Passer en thème clair');
+      expect(themeButton().querySelector('mat-icon')?.textContent).toContain('light_mode');
+    });
+
+    it('clic : appelle toggleTheme, sans snackbar en cas de succès', async () => {
+      themeButton().click();
+      await fixture.whenStable();
+      expect(toggleTheme).toHaveBeenCalledTimes(1);
+      expect(snackOpen).not.toHaveBeenCalled();
+    });
+
+    it('onToggleTheme : erreur -> snackbar', async () => {
+      toggleTheme.mockRejectedValue(new Error('Dexie'));
+      await component.onToggleTheme();
+      expect(snackOpen).toHaveBeenCalledWith(
+        'Erreur lors de la sauvegarde du thème.',
+        'OK',
+        expect.anything()
+      );
+    });
   });
 });

@@ -76,3 +76,16 @@
   gap: 0.25rem;
   margin-left: auto;
 }
+
+.avatar-img {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+
+.avatar-emoji {
+  font-size: 24px;
+  line-height: 1;
+}

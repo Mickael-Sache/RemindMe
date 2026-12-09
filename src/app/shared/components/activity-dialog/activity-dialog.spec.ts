@@ -25,4 +25,14 @@ describe('ActivityDialog', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it.each([0, 2.5, -3, 1.5])('invalide un cycle de %s jours', value => {
+    component.form.controls.cycleInDays.setValue(value);
+    expect(component.form.controls.cycleInDays.valid).toBe(false);
+  });
+
+  it.each([1, 7, 365])('valide un cycle de %s jours', value => {
+    component.form.controls.cycleInDays.setValue(value);
+    expect(component.form.controls.cycleInDays.valid).toBe(true);
+  });
 });

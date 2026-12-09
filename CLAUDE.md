@@ -44,10 +44,13 @@ src/app/
                            ConfirmDialog, EmptyState, ReminderBadge
              pipes/      : DaysUntilPipe, RelativeDatePipe
              directives/ : LongPress
+             animations/ : constantes de config d'animation partagées (ex. FORM_DIALOG_ANIMATION,
+                           étape 13)
   layout/    MainLayout, Header, Sidebar, BottomNav
 ```
 
-Services de `core/services` : Activity, Category, Notification, Reminder, Storage, Theme, User.
+Services de `core/services` : Activity, Category, Motion (étape 13), Notification, Reminder, Storage,
+Theme, User.
 Nommage Angular 20+ : classes sans suffixe `Component` (`ConfirmDialog` dans `confirm-dialog.ts`).
 
 Règles d'architecture :

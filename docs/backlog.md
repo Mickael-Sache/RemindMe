@@ -18,6 +18,15 @@ Une entrée traitée est cochée, avec la référence du commit.
 
 ## Étape 16 — Qualité
 
+- [ ] **Focus perdu après déplacement d'une catégorie (mode « Réorganiser »)**
+  `CategorySidebar` (`features/dashboard/components/category-sidebar/`) : après un clic sur ↑ / ↓,
+  Angular déplace la ligne (`track category.id`) et le focus clavier peut être perdu ou rester sur
+  un bouton qui n'est plus celui de la catégorie déplacée. Piste : remettre le focus sur le bouton
+  cliqué (ou sur l'autre bouton s'il devient désactivé en bout de liste) et annoncer la nouvelle
+  position via `LiveAnnouncer` (« {nom} déplacée en position N »). Les `aria-label` des boutons sont
+  ajoutés en 13d. À traiter avec le test de navigation au clavier de l'étape 16.
+  *Origine : plan étape 13, décision D16.*
+
 - [ ] **Contraste des badges de catégorie sur fond neutre**
   `categories-section.scss` (`.category-item app-category-badge`, fond `var(--app-bg)`) :
   3 couleurs de la palette sont sous le seuil 3:1 (WCAG 1.4.11) — `#FB8C00` (2.17, thème clair),
@@ -31,3 +40,15 @@ Une entrée traitée est cochée, avec la référence du commit.
   contrairement au `describe('export')`. Aucun échec ni fuite constatés ; harmonisation à faire
   par test-writer.
   *Origine : revue des modifications hors workflow, étape 12 (commit `b12ebf0`).*
+
+## Étape 18 — Audit de simplification
+
+- [ ] **`CategorySidebar` : mutation directe du signal du service et erreur de `reorder()` ignorée**
+  `moveCategoryUp/Down` font `categoryService.categories.set(...)` depuis le composant (signal
+  public modifiable, contraire à la règle « toute mutation passe par une méthode du service, qui
+  met à jour IndexedDB **puis** le signal ») puis `await reorder()` sans `try/catch` ni
+  `MatSnackBar` : en cas d'échec Dexie, l'ordre affiché diverge de la base sans message. Piste :
+  exposer `categories` en `.asReadonly()`, déplacer la mise à jour (optimiste avec retour arrière,
+  ou après écriture) dans une méthode de `CategoryService`, et afficher l'erreur. Vérifier les
+  autres écritures directes du signal dans l'app.
+  *Origine : plan étape 13, décision D17.*

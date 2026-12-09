@@ -4,9 +4,9 @@ import { AsyncPipe } from '@angular/common';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { map } from 'rxjs/operators';
 
-import { Header } from '../header/header';
-import { Sidebar } from '../sidebar/sidebar';
-import { BottomNav } from '../bottom-nav/bottom-nav';
+import { Header } from '@layout/header/header';
+import { Sidebar } from '@layout/sidebar/sidebar';
+import { BottomNav } from '@layout/bottom-nav/bottom-nav';
 
 @Component({
   selector: 'app-main-layout',

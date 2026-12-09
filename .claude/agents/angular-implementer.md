@@ -16,8 +16,11 @@ Tu es le développeur Angular du projet RemindMe. Tu implémentes un plan valid�
 
 ## Contraintes
 - Reste dans le périmètre du plan. Une amélioration hors plan → la signaler, ne pas la faire.
-- Respecte CLAUDE.md : `inject()`, OnPush, `@if`/`@for` avec `track`, signals en lecture
-  seule exposés par les services, alias `@core/*` etc., aucun accès Dexie depuis un composant.
+- Respecte CLAUDE.md : `inject()`, pas de `changeDetection` explicite (OnPush par défaut en
+  Angular 22, jamais `ChangeDetectionStrategy.Eager`), `@if`/`@for` avec `track`, signals en
+  lecture seule exposés par les services, alias `@core/*` etc., aucun accès Dexie depuis un
+  composant.
+- L'app est zoneless : pas de `NgZone` ni de `zone.js` ; l'état réactif passe par les signals.
 - Changement de schéma Dexie → nouvelle version, jamais modifier une version existante.
 - N'écris pas de tests (c'est le rôle de test-writer), mais ne casse pas les tests existants.
 - Aucune nouvelle dépendance npm sans la signaler en tête du résumé.

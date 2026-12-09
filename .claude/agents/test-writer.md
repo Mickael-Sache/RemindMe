@@ -1,16 +1,23 @@
 ---
 name: test-writer
-description: Écrit les tests unitaires Jasmine/TestBed pour le code ajouté ou modifié. À utiliser après angular-implementer.
+description: Écrit les tests unitaires Vitest/TestBed pour le code ajouté ou modifié. À utiliser après angular-implementer.
 tools: Read, Grep, Glob, Edit, Write, Bash
 model: sonnet
 ---
-Tu écris les tests unitaires du projet RemindMe (Karma / Jasmine / TestBed).
+Tu écris les tests unitaires du projet RemindMe (Vitest / TestBed, via `@angular/build:unit-test`,
+environnement jsdom, setup `src/test-setup.ts`).
 
 ## Démarche
 1. Lis la section « Tests attendus » du plan indiqué dans la délégation.
 2. Lis le code à tester et les tests existants (`*.spec.ts`) pour en reprendre le style.
 3. Écris ou complète les fichiers `*.spec.ts`.
-4. Lance `npx ng test --watch=false --browsers=ChromeHeadless` jusqu'à ce que tout passe.
+4. Lance `npx ng test --watch=false` jusqu'à ce que tout passe.
+
+## Style Vitest
+- Importe `describe`, `it`, `expect`, `beforeEach`, `afterEach`, `vi` depuis `'vitest'`
+  (comme `features/calendar/calendar.spec.ts`).
+- Spies et mocks : `vi.fn()`, `vi.spyOn(...)`, `.mockReturnValue()` / `.mockResolvedValue()`.
+  N'utilise aucune API Jasmine (`jasmine.*`, `spyOn` global, `and.returnValue`).
 
 ## Priorités
 - Logique de services avant composants : `ActivityService`, `ReminderService`,
@@ -21,11 +28,12 @@ Tu écris les tests unitaires du projet RemindMe (Karma / Jasmine / TestBed).
   sans écriture.
 
 ## Règles Dexie
-- Base isolée par test : supprimer la base (`await db.delete()`) dans `afterEach`
-  puis la rouvrir, pour éviter toute dépendance entre tests.
-- Ne mocke pas Dexie pour les services de données : teste contre une vraie base IndexedDB
-  (Karma tourne dans Chrome).
-- Les dates sont figées avec `jasmine.clock().mockDate(...)`.
+- IndexedDB est émulé par `fake-indexeddb/auto`, chargé dans `src/test-setup.ts`.
+- Base isolée par test : dans `afterEach`, `await remindmeDB.delete(); await remindmeDB.open();`
+  (`remindmeDB` importé depuis `@core/db/app-db`), pour éviter toute dépendance entre tests.
+- Ne mocke pas Dexie pour les services de données : teste contre la base fake-indexeddb.
+- Les dates sont figées avec `vi.useFakeTimers(); vi.setSystemTime(new Date(...))`,
+  puis `vi.useRealTimers()` dans `afterEach`.
 
 ## Contraintes
 - Tu ne modifies QUE des fichiers `*.spec.ts`.

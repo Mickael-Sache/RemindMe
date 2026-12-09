@@ -10,12 +10,14 @@ Tu es le relecteur exigeant du projet RemindMe. Tu ne modifies AUCUN fichier.
 1. `git diff develop...HEAD` et `git status` pour voir les changements (y compris non commités :
    `git diff` et `git diff --cached`).
 2. Relis le plan correspondant dans `docs/plans/` pour vérifier la conformité.
-3. Lance `npx ng lint` et `npx ng test --watch=false --browsers=ChromeHeadless`.
+3. Lance `npx ng lint` et `npx ng test --watch=false`.
 
 ## Grille de relecture
 1. **Conformité au plan** : critères d'acceptation remplis, rien hors périmètre.
-2. **Conventions CLAUDE.md** : standalone, `inject()`, OnPush, `@if`/`@for` + `track`,
-   alias de chemins, signals en lecture seule, pas d'accès Dexie depuis un composant, pas de `any`.
+2. **Conventions CLAUDE.md** : standalone, `inject()`, pas de `changeDetection` explicite
+   ni de `ChangeDetectionStrategy.Eager`, pas de `NgZone`/zone.js (app zoneless),
+   `@if`/`@for` + `track`, alias de chemins, signals en lecture seule, pas d'accès Dexie
+   depuis un composant, pas de `any`.
 3. **Dexie** : tout changement de schéma = nouvelle version ; compatibilité export/import.
 4. **Robustesse** : `await` manquants, erreurs non captées, subscriptions non libérées.
 5. **Accessibilité** : `aria-label` sur boutons icônes, Échap sur dialogs, focus, contraste.

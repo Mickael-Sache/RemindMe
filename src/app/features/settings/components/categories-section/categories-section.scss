@@ -3,6 +3,16 @@
   color: var(--text-secondary);
 }
 
+// matListItemAvatar makes the badge host a 40px circle without centering its content,
+// and its default primary background hides icons of similar color (e.g. purple "Maison")
+.category-item app-category-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--app-bg);
+  border: 1px solid var(--border-color);
+}
+
 .actions {
   display: inline-flex;
   align-items: center;

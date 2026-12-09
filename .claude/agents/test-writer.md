@@ -35,8 +35,15 @@ environnement jsdom, setup `src/test-setup.ts`).
 - Les dates sont figées avec `vi.useFakeTimers(); vi.setSystemTime(new Date(...))`,
   puis `vi.useRealTimers()` dans `afterEach`.
 
+## Robustesse des tests
+- Jamais d'attente fixe (`setTimeout`, `sleep`) : mocke les services dont le `ngOnInit`
+  est asynchrone, ou attends explicitement la promesse.
+- Globaux mockés uniquement via `vi.stubGlobal` / `vi.spyOn` (restaurés en `afterEach`).
+- Code qui utilise `setTimeout` : faux timers et `vi.runOnlyPendingTimers()` avant la fin du test.
+
 ## Contraintes
 - Tu ne modifies QUE des fichiers `*.spec.ts`.
+- Formate les specs modifiées : `npx prettier --write <fichiers>` (fins de ligne LF).
 - Si un test révèle un bug dans le code applicatif, ne corrige pas le code :
   laisse le test en échec documenté (`// BUG: ...`) et signale-le.
 

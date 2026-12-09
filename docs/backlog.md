@@ -1,0 +1,33 @@
+# RemindMe — Backlog
+
+Points mineurs relevés par le reviewer, que l'humain a choisi de reporter plutôt que de traiter
+dans une passe de l'implementer. Chaque entrée indique l'étape où la traiter et son origine.
+Une entrée traitée est cochée, avec la référence du commit.
+
+---
+
+## Étape 14 — Mobile
+
+- [ ] **Titres des cartes de la page Paramètres en style global**
+  `src/styles.scss` contient `.settings-page .mat-mdc-card-title h2 { margin: 0; font-size: 1.17rem; }`,
+  contraire à la convention « styles dans le composant ». La règle ne fuit pas hors de la page.
+  À trancher lors de la reprise des styles de la page Paramètres pour le mobile : déplacer dans le
+  `.scss` des 4 sections (profil, préférences, catégories, données), via un mixin partagé
+  (`src/styles/_mixins.scss`) pour éviter la duplication.
+  *Origine : revue des modifications hors workflow, étape 12 (commit `a20f6df`).*
+
+## Étape 16 — Qualité
+
+- [ ] **Contraste des badges de catégorie sur fond neutre**
+  `categories-section.scss` (`.category-item app-category-badge`, fond `var(--app-bg)`) :
+  3 couleurs de la palette sont sous le seuil 3:1 (WCAG 1.4.11) — `#FB8C00` (2.17, thème clair),
+  `#8E24AA` (2.57) et `#6D4C41` (2.38, thème sombre). Non bloquant : le nom de la catégorie est
+  affiché à côté. À traiter avec la vérification globale des contrastes WCAG AA de l'étape 16
+  (palette complète, deux thèmes).
+  *Origine : revue des modifications hors workflow, étape 12 (commit `726fbbb`).*
+
+- [ ] **Faux timers non vidés dans `data-section.spec.ts`**
+  Le `describe('indicateur de chargement')` n'a pas de `afterEach(() => vi.runOnlyPendingTimers())`,
+  contrairement au `describe('export')`. Aucun échec ni fuite constatés ; harmonisation à faire
+  par test-writer.
+  *Origine : revue des modifications hors workflow, étape 12 (commit `b12ebf0`).*

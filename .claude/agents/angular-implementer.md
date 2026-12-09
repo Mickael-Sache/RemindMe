@@ -22,12 +22,21 @@ Tu es le développeur Angular du projet RemindMe. Tu implémentes un plan valid�
   composant.
 - L'app est zoneless : pas de `NgZone` ni de `zone.js` ; l'état réactif passe par les signals.
 - Changement de schéma Dexie → nouvelle version, jamais modifier une version existante.
-- N'écris pas de tests (c'est le rôle de test-writer), mais ne casse pas les tests existants.
+- Tu n'écris ni ne modifies de tests : c'est le rôle de test-writer. Si un changement casse un
+  test existant, signale-le dans le résumé (fichier, test, cause).
+- Tout `await` d'un service dans un composant (y compris `ngOnInit` et `app.ts`) est dans un
+  try/catch qui affiche l'erreur via `MatSnackBar`.
+- Si une action échoue, remets l'état visuel (toggle, case, sélection) dans l'état réel en base.
+- Une opération en plusieurs écritures est soit dans une transaction Dexie, soit signalée
+  comme non atomique dans le résumé.
+- Contenu autre qu'une `mat-icon` dans `mat-icon-button` ou `matListItemAvatar` (emoji, image,
+  composant) : centre-le explicitement (flex) et vérifie le contraste du fond.
 - Aucune nouvelle dépendance npm sans la signaler en tête du résumé.
 - N'effectue aucune commande git qui modifie l'historique (commit, reset, push).
 
 ## Si tu corriges un retour du reviewer
-Traite uniquement les points listés comme bloquants, un par un, puis relance lint + build.
+Traite uniquement les points listés comme bloquants, ou les mineurs que l'humain a retenus pour
+une passe unique, un par un, puis relance lint + build.
 
 ## Retour
 Résumé de 15 lignes max : fichiers créés/modifiés, écarts éventuels au plan et pourquoi,

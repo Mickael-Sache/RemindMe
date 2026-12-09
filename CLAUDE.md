@@ -29,6 +29,10 @@ Roadmap : `docs/roadmap.md` — étapes 1 à 12 terminées, **reste 13 à 18**.
 | Build prod | `npx ng build --configuration=production` |
 | Tester le SW | `npx serve dist/remindme/browser` (après build prod) |
 
+Fins de ligne : LF partout (`.prettierrc` + `.gitattributes`). Après toute modification,
+`npx prettier --write <fichiers>`, puis `npx prettier --check <fichiers>` avant de rendre la main.
+Ne pas éditer de fichiers via des scripts Python/PowerShell qui écrivent en CRLF.
+
 ## Architecture
 
 ```
@@ -50,6 +54,8 @@ Règles d'architecture :
 - Un composant n'accède **jamais** à Dexie : il passe par un service de `core/services`.
 - Les services exposent l'état en signal lecture seule (`.asReadonly()`) ;
   toute mutation passe par une méthode du service, qui met à jour IndexedDB **puis** le signal.
+- Composants aussi : un signal d'état interne est privé et exposé via `.asReadonly()`.
+  Une méthode publique réservée à un autre service porte un JSDoc « réservée à X ».
 - Imports via les alias `@core/*`, `@features/*`, `@shared/*`, `@layout/*` (jamais `../../..`).
 - Réutiliser l'existant de `shared/` avant de créer un nouveau composant.
 
@@ -75,6 +81,11 @@ Règles d'architecture :
   Ne **jamais** modifier une version déjà publiée.
 - `exportToJson` / `importFromJson` doivent rester compatibles (round-trip sans perte).
   Un import est validé (structure + types) **avant** toute écriture en base.
+- Une règle de validation (longueur, bornes, entier, champ optionnel) est identique dans le
+  formulaire, le service et `backup-validator` : en modifier une = vérifier les deux autres.
+  Les longueurs se mesurent sur la valeur trimée.
+- Ne pas utiliser `orderBy(champ)` sur un champ optionnel (Dexie ignore les enregistrements
+  sans la clé) : `toArray()` puis tri en mémoire.
 
 ## Points d'attention des étapes restantes
 
@@ -110,6 +121,13 @@ Règles :
 - Chaque délégation précise : l'étape, le chemin du plan, les fichiers concernés,
   le critère de fin.
 - Chaque agent rend un résumé de 15 lignes max (fichiers modifiés, décisions, points ouverts).
+- La session principale orchestre et ne modifie ni le code, ni les tests, ni les styles.
+  Toute modification, même mineure ou visuelle, passe par angular-implementer puis par le
+  reviewer. Toute modification de plan passe par angular-planner.
+- Seuls les points bloquants déclenchent une boucle de correction. Les mineurs sont présentés
+  à l'humain, qui décide : une passe unique de l'implementer, ou un ajout à `docs/backlog.md`.
+- Annonce clairement le début et la fin de chaque agent qui modifie des fichiers. Aucun commit
+  humain entre les deux. Le commit d'une sous-étape suit le verdict OK du reviewer.
 
 ## Définition de « terminé »
 
@@ -117,6 +135,7 @@ Règles :
 - [ ] `ng test` : vert
 - [ ] `ng build --configuration=production` : OK
 - [ ] reviewer : aucun point bloquant
+- [ ] vérification visuelle par l'humain (`ng serve`), en thème clair et sombre
 - [ ] mise à jour de la roadmap proposée
 
 ## Git

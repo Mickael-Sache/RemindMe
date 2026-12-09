@@ -1,4 +1,9 @@
-<mat-card appearance="outlined" class="activity-card">
+<mat-card
+  appearance="outlined"
+  class="activity-card"
+  [class.rm-card-complete]="justCompleted()"
+  (animationend)="onCompletionAnimationEnd($event)"
+>
   <mat-card-header (click)="edit.emit(activity)">
     <mat-card-title class="activity-card-title">
       {{ activity.title }}
@@ -13,7 +18,7 @@
       <app-reminder-badge [activity]="activity" />
       <button
         mat-stroked-button
-        class="btn-done"
+        class="btn-done rm-state-fade"
         [class.btn-done--completed]="reminderService.isDoneToday(activity)"
         [disabled]="reminderService.isDoneToday(activity)"
         (click)="markDone.emit(activity)"

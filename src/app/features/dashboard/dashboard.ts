@@ -11,6 +11,7 @@ import { Activity } from '@core/models/activity.model';
 import { Category } from '@core/models/category.model';
 import { ActivityGrid } from './components/activity-grid/activity-grid';
 import { CategorySidebar } from './components/category-sidebar/category-sidebar';
+import { FORM_DIALOG_ANIMATION } from '@shared/animations/form-dialog-animation';
 import { ActivityDialog } from '@shared/components/activity-dialog/activity-dialog';
 import { CategoryDialog } from '@shared/components/category-dialog/category-dialog';
 
@@ -136,7 +137,7 @@ export class Dashboard implements OnInit {
 
   // Open dialog and Add Activity
   openAddActivity(): void {
-    this.dialog.open(ActivityDialog, { data: {}, width: '480px' });
+    this.dialog.open(ActivityDialog, { data: {}, width: '480px', ...FORM_DIALOG_ANIMATION });
   }
 
   // Open dialog and add activity in a specific category
@@ -144,17 +145,22 @@ export class Dashboard implements OnInit {
     this.dialog.open(ActivityDialog, {
       data: { preselectedCategoryId: category.id },
       width: '480px',
+      ...FORM_DIALOG_ANIMATION,
     });
   }
 
   // Open dialog and Edit Activity
   openEditActivity(activity: Activity): void {
-    this.dialog.open(ActivityDialog, { data: { activity }, width: '480px' });
+    this.dialog.open(ActivityDialog, {
+      data: { activity },
+      width: '480px',
+      ...FORM_DIALOG_ANIMATION,
+    });
   }
 
   // Open dialog and Add Category
   openAddCategory(): void {
-    this.dialog.open(CategoryDialog, { data: {}, width: '480px' });
+    this.dialog.open(CategoryDialog, { data: {}, width: '480px', ...FORM_DIALOG_ANIMATION });
   }
 
   // Mark an activity as done with undo snackbar

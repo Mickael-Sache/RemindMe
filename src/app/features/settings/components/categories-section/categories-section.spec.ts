@@ -134,6 +134,7 @@ describe('CategoriesSection', () => {
       expect(dialogOpen).toHaveBeenCalledTimes(1);
       expect(dialogOpen.mock.calls[0][0]).toBe(CategoryDialog);
       expect(dialogOpen.mock.calls[0][1].data).toEqual({});
+      expect(dialogOpen.mock.calls[0][1].enterAnimationDuration).toBe('250ms');
     });
 
     it('éditer ouvre CategoryDialog avec la catégorie', () => {
@@ -141,6 +142,7 @@ describe('CategoriesSection', () => {
       expect(dialogOpen).toHaveBeenCalledTimes(1);
       expect(dialogOpen.mock.calls[0][0]).toBe(CategoryDialog);
       expect(dialogOpen.mock.calls[0][1].data).toEqual({ category: CATEGORIES[1] });
+      expect(dialogOpen.mock.calls[0][1].enterAnimationDuration).toBe('250ms');
     });
   });
 

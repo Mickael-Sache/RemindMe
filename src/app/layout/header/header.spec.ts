@@ -127,6 +127,72 @@ describe('Header', () => {
     });
   });
 
+  describe("animation d'entrée de l'avatar", () => {
+    it('chaque variante (icône, emoji, image) porte la classe rm-avatar-enter', async () => {
+      expect(profileButton().querySelector('mat-icon.rm-avatar-enter')).not.toBeNull();
+
+      currentUser.set({ ...USER });
+      await render();
+      expect(profileButton().querySelector('.avatar-emoji.rm-avatar-enter')).not.toBeNull();
+
+      currentUser.set({ ...USER, avatar: IMAGE_AVATAR });
+      await render();
+      expect(profileButton().querySelector('img.avatar-img.rm-avatar-enter')).not.toBeNull();
+    });
+
+    it('avatarKeys vaut la valeur de avatar, ou [""] sans profil', async () => {
+      expect(component.avatarKeys()).toEqual(['']);
+      currentUser.set({ ...USER });
+      await render();
+      expect(component.avatarKeys()).toEqual(['🦊']);
+    });
+
+    it('emoji -> autre emoji : le nœud est recréé', async () => {
+      currentUser.set({ ...USER });
+      await render();
+      const before = profileButton().querySelector('.avatar-emoji');
+
+      currentUser.set({ ...USER, avatar: '🐱' });
+      await render();
+      const after = profileButton().querySelector('.avatar-emoji');
+
+      expect(after).not.toBe(before);
+      expect(after?.textContent).toContain('🐱');
+    });
+
+    it('image -> autre image : le nœud est recréé', async () => {
+      currentUser.set({ ...USER, avatar: IMAGE_AVATAR });
+      await render();
+      const before = profileButton().querySelector('img');
+
+      currentUser.set({ ...USER, avatar: 'data:image/webp;base64,BBBB' });
+      await render();
+      const after = profileButton().querySelector('img');
+
+      expect(after).not.toBe(before);
+      expect(after?.getAttribute('src')).toBe('data:image/webp;base64,BBBB');
+    });
+
+    it('avatar inchangé (autre champ modifié) : le nœud est conservé', async () => {
+      currentUser.set({ ...USER });
+      await render();
+      const before = profileButton().querySelector('.avatar-emoji');
+
+      currentUser.set({ ...USER, name: 'Zoé' });
+      await render();
+
+      expect(profileButton().querySelector('.avatar-emoji')).toBe(before);
+    });
+
+    it('un seul élément d’avatar est présent à la fois', async () => {
+      currentUser.set({ ...USER });
+      await render();
+      currentUser.set({ ...USER, avatar: '🐱' });
+      await render();
+      expect(profileButton().querySelectorAll('.rm-avatar-enter').length).toBe(1);
+    });
+  });
+
   describe('libellé du bouton profil', () => {
     it("inclut le nom de l'utilisateur", async () => {
       currentUser.set({ ...USER, name: 'Bob' });
@@ -153,6 +219,72 @@ describe('Header', () => {
       await render();
       expect(themeButton().getAttribute('aria-label')).toBe('Passer en thème clair');
       expect(themeButton().querySelector('mat-icon')?.textContent).toContain('light_mode');
+    });
+
+    describe("animation de l'icône de thème", () => {
+      const themeIcons = (): NodeListOf<Element> => themeButton().querySelectorAll('mat-icon');
+
+      it("themeIconKeys vaut ['dark_mode'] en clair, ['light_mode'] en sombre", async () => {
+        expect(component.themeIconKeys()).toEqual(['dark_mode']);
+        currentTheme.set('dark');
+        await render();
+        expect(component.themeIconKeys()).toEqual(['light_mode']);
+      });
+
+      it('un seul mat-icon avec rm-theme-icon-enter, en clair comme en sombre', async () => {
+        expect(themeIcons().length).toBe(1);
+        expect(themeIcons()[0].classList.contains('rm-theme-icon-enter')).toBe(true);
+
+        currentTheme.set('dark');
+        await render();
+        expect(themeIcons().length).toBe(1);
+        expect(themeIcons()[0].classList.contains('rm-theme-icon-enter')).toBe(true);
+      });
+
+      it('clair -> sombre -> clair : nœud recréé avec la bonne icône et la bonne classe', async () => {
+        const light = themeIcons()[0];
+
+        currentTheme.set('dark');
+        await render();
+        const dark = themeIcons()[0];
+        expect(dark).not.toBe(light);
+        expect(dark.textContent).toContain('light_mode');
+        expect(dark.classList.contains('rm-theme-icon-enter')).toBe(true);
+
+        currentTheme.set('light');
+        await render();
+        const back = themeIcons()[0];
+        expect(back).not.toBe(dark);
+        expect(back.textContent).toContain('dark_mode');
+        expect(back.classList.contains('rm-theme-icon-enter')).toBe(true);
+      });
+
+      it('même thème ré-émis : le nœud est conservé', async () => {
+        const before = themeIcons()[0];
+        currentTheme.set('light');
+        await render();
+        expect(themeIcons()[0]).toBe(before);
+      });
+
+      it("changement d'utilisateur (nom, avatar) : le nœud est conservé", async () => {
+        const before = themeIcons()[0];
+        currentUser.set({ ...USER });
+        await render();
+        currentUser.set({ ...USER, name: 'Zoé', avatar: '🐱' });
+        await render();
+        expect(themeIcons()[0]).toBe(before);
+      });
+
+      it('aria-label mis à jour après bascule, bouton conservé', async () => {
+        const button = themeButton();
+        currentTheme.set('dark');
+        await render();
+        expect(themeButton()).toBe(button);
+        expect(button.getAttribute('aria-label')).toBe('Passer en thème clair');
+        currentTheme.set('light');
+        await render();
+        expect(button.getAttribute('aria-label')).toBe('Passer en thème sombre');
+      });
     });
 
     it('clic : appelle toggleTheme, sans snackbar en cas de succès', async () => {

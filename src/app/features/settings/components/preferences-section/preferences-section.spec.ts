@@ -1,11 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { signal } from '@angular/core';
+import { DebugElement, computed, signal } from '@angular/core';
 import { MatSlideToggle, MatSlideToggleChange } from '@angular/material/slide-toggle';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { By } from '@angular/platform-browser';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { remindmeDB } from '@core/db/app-db';
 import { User } from '@core/models/user.model';
+import { MotionService } from '@core/services/motion.service';
 import { NotificationService } from '@core/services/notification.service';
 import { Theme, ThemeService } from '@core/services/theme.service';
 import { UserService } from '@core/services/user.service';
@@ -37,6 +38,9 @@ describe('PreferencesSection', () => {
   let permission: Permission;
   let requestResult: boolean;
   let requestPermission: ReturnType<typeof vi.fn>;
+  let systemReduced: ReturnType<typeof signal<boolean>>;
+  let userReduced: ReturnType<typeof signal<boolean>>;
+  let setUserReducedMotion: ReturnType<typeof vi.fn>;
 
   async function setup(): Promise<void> {
     currentTheme = signal<Theme>('light');
@@ -44,6 +48,9 @@ describe('PreferencesSection', () => {
     setTheme = vi.fn().mockResolvedValue(undefined);
     updateUser = vi.fn().mockResolvedValue(undefined);
     snackOpen = vi.fn();
+    systemReduced = signal(false);
+    userReduced = signal(false);
+    setUserReducedMotion = vi.fn().mockResolvedValue(undefined);
     requestPermission = vi.fn(async () => {
       permission = requestResult ? 'granted' : 'denied';
       return requestResult;
@@ -59,6 +66,14 @@ describe('PreferencesSection', () => {
             isSupported: () => supported,
             permissionState: () => permission,
             requestPermission,
+          },
+        },
+        {
+          provide: MotionService,
+          useValue: {
+            reducedMotion: computed(() => systemReduced() || userReduced()),
+            systemReducedMotion: systemReduced.asReadonly(),
+            setUserReducedMotion,
           },
         },
         { provide: UserService, useValue: { currentUser: currentUser.asReadonly(), updateUser } },
@@ -328,6 +343,118 @@ describe('PreferencesSection', () => {
 
       expect(requestPermission).toHaveBeenCalledTimes(1);
       expect(updateUser).toHaveBeenCalledWith({ notificationsEnabled: true });
+    });
+  });
+
+  describe('réduction des animations', () => {
+    beforeEach(setup);
+
+    function motionToggleDebug(): DebugElement {
+      const found = fixture.debugElement
+        .queryAll(By.directive(MatSlideToggle))
+        .find(t =>
+          (t.nativeElement as HTMLElement).textContent?.includes('Réduire les animations')
+        );
+      expect(found).toBeDefined();
+      return found!;
+    }
+
+    function motionToggle(): MatSlideToggle {
+      return motionToggleDebug().componentInstance as MatSlideToggle;
+    }
+
+    function hint(): HTMLElement | null {
+      return fixture.nativeElement.querySelector('#reduce-motion-hint');
+    }
+
+    it('affiche le toggle « Réduire les animations » parmi les toggles', () => {
+      expect(fixture.debugElement.queryAll(By.directive(MatSlideToggle)).length).toBeGreaterThan(1);
+      expect(motionToggle()).toBeDefined();
+    });
+
+    it('toggle décoché et actif par défaut, sans message', () => {
+      expect(motionToggle().checked).toBe(false);
+      expect(motionToggle().disabled).toBe(false);
+      expect(hint()).toBeNull();
+    });
+
+    it('reflète la préférence utilisateur dans le toggle', async () => {
+      userReduced.set(true);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(motionToggle().checked).toBe(true);
+      expect(motionToggle().disabled).toBe(false);
+    });
+
+    it('toggle activé : setUserReducedMotion(true)', async () => {
+      setUserReducedMotion.mockImplementation(async (enabled: boolean) => userReduced.set(enabled));
+      const event = toggleEvent(true);
+      await component.onReduceMotionToggle(event);
+      expect(setUserReducedMotion).toHaveBeenCalledWith(true);
+      expect(event.source.checked).toBe(true);
+      expect(snackOpen).not.toHaveBeenCalled();
+    });
+
+    it('toggle désactivé : setUserReducedMotion(false)', async () => {
+      await component.onReduceMotionToggle(toggleEvent(false));
+      expect(setUserReducedMotion).toHaveBeenCalledWith(false);
+    });
+
+    it('clic réel sur le toggle : appelle setUserReducedMotion(true)', async () => {
+      const button = motionToggleDebug().nativeElement.querySelector('button') as HTMLButtonElement;
+      button.click();
+      await fixture.whenStable();
+      expect(setUserReducedMotion).toHaveBeenCalledWith(true);
+    });
+
+    it('aucun profil chargé (mise à jour sans effet) : toggle resynchronisé sur l’état effectif', async () => {
+      currentUser.set(null);
+      const event = toggleEvent(true);
+      await component.onReduceMotionToggle(event);
+      expect(setUserReducedMotion).toHaveBeenCalledWith(true);
+      expect(event.source.checked).toBe(false);
+      expect(snackOpen).not.toHaveBeenCalled();
+    });
+
+    it('erreur de sauvegarde : toggle resynchronisé et snackbar', async () => {
+      setUserReducedMotion.mockRejectedValue(new Error('Dexie'));
+      const event = toggleEvent(true);
+      await component.onReduceMotionToggle(event);
+      expect(event.source.checked).toBe(false);
+      expect(snackOpen).toHaveBeenCalledWith(
+        'Erreur lors de la sauvegarde de la préférence.',
+        'OK',
+        expect.anything()
+      );
+    });
+
+    it('réglage système reduce : toggle coché, désactivé, message affiché et référencé', async () => {
+      systemReduced.set(true);
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(motionToggle().checked).toBe(true);
+      expect(motionToggle().disabled).toBe(true);
+      expect(motionToggle().disabledInteractive).toBe(true);
+      const message = hint();
+      expect(message).not.toBeNull();
+      expect(message!.textContent).toContain('prioritaire');
+      const toggleHost = motionToggleDebug().nativeElement as HTMLElement;
+      expect(toggleHost.querySelector('button')!.getAttribute('aria-describedby')).toBe(
+        'reduce-motion-hint'
+      );
+    });
+
+    it('réglage système retiré : message masqué, toggle de nouveau actif', async () => {
+      systemReduced.set(true);
+      fixture.detectChanges();
+      systemReduced.set(false);
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(hint()).toBeNull();
+      expect(motionToggle().disabled).toBe(false);
+      expect(motionToggle().checked).toBe(false);
     });
   });
 });

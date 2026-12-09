@@ -4,7 +4,11 @@
   [class.grid--double]="categories.length === 2"
 >
   @for (category of categories; track category.id) {
-    <mat-card appearance="outlined" class="category-card">
+    <mat-card
+      appearance="outlined"
+      class="category-card rm-card-enter"
+      [style.--stagger-index]="$index"
+    >
       <mat-card-header>
         <mat-card-title class="category-card-title">
           <app-category-badge [category]="category" size="small" />

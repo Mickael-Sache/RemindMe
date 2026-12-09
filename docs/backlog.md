@@ -18,6 +18,15 @@ Une entrée traitée est cochée, avec la référence du commit.
 
 ## Étape 16 — Qualité
 
+- [ ] **Focus perdu après déplacement d'une catégorie (mode « Réorganiser »)**
+  `CategorySidebar` (`features/dashboard/components/category-sidebar/`) : après un clic sur ↑ / ↓,
+  Angular déplace la ligne (`track category.id`) et le focus clavier peut être perdu ou rester sur
+  un bouton qui n'est plus celui de la catégorie déplacée. Piste : remettre le focus sur le bouton
+  cliqué (ou sur l'autre bouton s'il devient désactivé en bout de liste) et annoncer la nouvelle
+  position via `LiveAnnouncer` (« {nom} déplacée en position N »). Les `aria-label` des boutons sont
+  ajoutés en 13d. À traiter avec le test de navigation au clavier de l'étape 16.
+  *Origine : plan étape 13, décision D16.*
+
 - [ ] **Contraste des badges de catégorie sur fond neutre**
   `categories-section.scss` (`.category-item app-category-badge`, fond `var(--app-bg)`) :
   3 couleurs de la palette sont sous le seuil 3:1 (WCAG 1.4.11) — `#FB8C00` (2.17, thème clair),
@@ -31,3 +40,82 @@ Une entrée traitée est cochée, avec la référence du commit.
   contrairement au `describe('export')`. Aucun échec ni fuite constatés ; harmonisation à faire
   par test-writer.
   *Origine : revue des modifications hors workflow, étape 12 (commit `b12ebf0`).*
+
+- [ ] **`calendar.spec.ts` : tests dépendants du fuseau horaire entre minuit et 1 h (heure locale UTC+1)**
+  Le spec calcule « aujourd'hui » avec `new Date().toISOString().split('T')[0]` (date UTC) alors que
+  l'application raisonne en date locale. Entre 00:00 et 01:00 en heure locale (UTC+1), la date UTC
+  est celle de la veille : 8 tests échouent (colorisation par catégorie, `todayActivities`). Constaté
+  le 2026-12-10 à 00:02 ; la suite passe en entier avec `TZ=UTC` (457 tests). Aucun lien avec
+  l'étape 13. Piste : un helper de test qui formate la date locale (année, mois, jour locaux) à la
+  place de `toISOString()`, ou des dates figées via `vi.setSystemTime`.
+  *Origine : lancement des tests de la 13d, étape 13.*
+
+- [ ] **Tests : configurer un fuseau horaire fixe**
+  Rendre la suite indépendante du fuseau de la machine et de l'heure de lancement : fixer `TZ`
+  (par exemple `UTC` ou `Europe/Paris`) pour `ng test`, dans `src/test-setup.ts` (avant tout usage
+  de `Date`) ou dans le script de test, de façon identique en local et en CI. À faire avec la
+  correction du spec du calendrier ci-dessus.
+  *Origine : consigne « tests indépendants du fuseau horaire », bilan étape 13.*
+
+## Étape 17 — Retours d'usage
+
+- [ ] **Animation de validation au calendrier**
+  Dans `DayActivitiesPanel`, la card validée sort aussitôt de la liste du jour (prochaine échéance
+  ≥ demain) : l'animation « marquer comme fait » n'y est pas visible. Piste : `animate.leave`
+  (fondu de sortie) sur les cards du panneau.
+  *Origine : plan étape 13, décision D3.*
+
+## Étape 18 — Audit de simplification
+
+- [ ] **`CategorySidebar` : mutation directe du signal du service et erreur de `reorder()` ignorée**
+  `moveCategoryUp/Down` font `categoryService.categories.set(...)` depuis le composant (signal
+  public modifiable, contraire à la règle « toute mutation passe par une méthode du service, qui
+  met à jour IndexedDB **puis** le signal ») puis `await reorder()` sans `try/catch` ni
+  `MatSnackBar` : en cas d'échec Dexie, l'ordre affiché diverge de la base sans message. Piste :
+  exposer `categories` en `.asReadonly()`, déplacer la mise à jour (optimiste avec retour arrière,
+  ou après écriture) dans une méthode de `CategoryService`, et afficher l'erreur. Vérifier les
+  autres écritures directes du signal dans l'app.
+  *Origine : plan étape 13, décision D17.*
+
+- [ ] **Nettoyage de la spec `preferences-section.spec.ts` et d'un commentaire (13a)**
+  `preferences-section.spec.ts` (~l. 410) : `currentUser.set(null)` est inutile, le mock de
+  `MotionService` ne lit pas `currentUser` ; le test passe parce que le mock de
+  `setUserReducedMotion` ne modifie pas `userReduced`. Supprimer la ligne ou la commenter.
+  `preferences-section.ts` (~l. 48) : le commentaire de la resynchronisation du toggle ne cite que
+  le cas « aucun profil » alors que la condition couvre tout écart entre le toggle et l'état
+  effectif (`reducedMotion()`) ; le reformuler. À traiter lors d'une étape de nettoyage /
+  optimisation, quand les fonctionnalités auront atteint une certaine maturité.
+  *Origine : revue de la passe mineure 13a, étape 13.*
+
+- [ ] **`ActivityCard` : classe `rm-card-complete` qui reste posée si la réduction des animations est activée pendant l'animation (13c)**
+  `activity-card.ts` (~l. 46) : si l'utilisateur active « Réduire les animations » pendant
+  l'animation « Fait », la règle CSS disparaît et `animationend` ne se déclenche jamais ;
+  `justCompleted` reste à `true`. Si les animations sont réactivées plus tard, le halo se rejoue hors
+  contexte. Cas très marginal. Piste : remettre `justCompleted` à `false` quand
+  `MotionService.reducedMotion()` passe à `true`. À traiter lors d'une étape de nettoyage /
+  optimisation.
+  *Origine : revue 13c, étape 13.*
+
+- [ ] **`activity-grid.spec.ts` : `afterEach` Dexie inutile (13c)**
+  Le `afterEach` qui supprime puis rouvre la base Dexie (~l. 45-48) ne sert à rien : ce spec
+  n'utilise pas Dexie. Sans effet sur les résultats. À supprimer lors d'une étape de nettoyage.
+  *Origine : revue 13c, étape 13.*
+
+- [ ] **Paramètres > « Mes catégories » : liste vide sans écart avant « Nouvelle catégorie » (13c)**
+  `categories-section.scss` : Material annule la marge basse du dernier enfant de
+  `mat-card-content` (`.mat-mdc-card-content > :last-child:not(.mat-mdc-card-footer)`), ce qui
+  concerne aussi le texte « Aucune catégorie. » quand la liste est vide : il touche sans doute le
+  bouton (écart 0, à confirmer à l'écran). La correction D23 (`mat-list { padding-bottom: 1rem }`)
+  ne couvre que la liste non vide. Piste : écart unique de 16 px pour les deux cas, avec
+  `mat-card-actions { padding: 1rem }` et `mat-list { padding-bottom: 0 }`. À traiter lors d'une
+  étape de nettoyage / optimisation.
+  *Origine : plan étape 13, question Q1 de D23 (option backlog choisie par l'humain).*
+
+- [ ] **`CategorySidebar` : `lastMove` conservé si la réduction des animations est activée pendant un glissement (13d)**
+  `category-sidebar.ts` : si « Réduire les animations » est activé pendant un glissement,
+  `animationend` ne se déclenche jamais et `lastMove` garde sa valeur jusqu'au prochain
+  `toggleDragMode`. Sans effet visible tant que la réduction reste active (le CSS est gaté), mais
+  l'état reste périmé. Même famille que l'entrée `ActivityCard` / `rm-card-complete` (13c) : à
+  traiter ensemble, par exemple en remettant l'état à zéro quand `MotionService.reducedMotion()`
+  passe à `true`. À traiter lors d'une étape de nettoyage / optimisation.
+  *Origine : revue 13d, étape 13.*

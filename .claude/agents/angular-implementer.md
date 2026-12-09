@@ -31,6 +31,16 @@ Tu es le développeur Angular du projet RemindMe. Tu implémentes un plan valid�
   comme non atomique dans le résumé.
 - Contenu autre qu'une `mat-icon` dans `mat-icon-button` ou `matListItemAvatar` (emoji, image,
   composant) : centre-le explicitement (flex) et vérifie le contraste du fond.
+- Commentaires vérifiés : relis chaque commentaire ajouté à côté de la règle qu'il décrit
+  (chiffres, causes, cas cités) ; s'il est prescrit par le plan, recopie-le tel quel.
+- Tout écart au plan (valeur, nom, structure) est consigné dans « Écarts au plan » du résumé,
+  avec la raison. Un écart non signalé est un défaut.
+- Surcharge de Material (CSS, durées, marges) seulement après lecture de sa règle dans
+  `node_modules/@angular/material` (spécificité, `:last-child`, durées de sortie).
+  Une règle sans effet visible est supprimée.
+- Pas d'`animate.leave` sous un `@for` déplaçable.
+- État piloté par `animationend` : remis à zéro quand `MotionService.reducedMotion()` passe à `true`.
+- API navigateur pouvant échouer (`localStorage`, `Notification`, `FileReader`) : sous `try/catch`.
 - Aucune nouvelle dépendance npm sans la signaler en tête du résumé.
 - N'effectue aucune commande git qui modifie l'historique (commit, reset, push).
 

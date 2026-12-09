@@ -39,6 +39,11 @@ mat-card-title {
     font-size: 1rem;
   }
 
+  // Écart titre → contenu (même valeur que .sidebar-header et DayActivitiesPanel)
+  mat-card-header {
+    padding-bottom: 0.75rem;
+  }
+
   .category-title-wrapper {
     display: inline-flex;
     align-items: center;

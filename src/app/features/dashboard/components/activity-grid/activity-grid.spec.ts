@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { remindmeDB } from '@core/db/app-db';
 import { Activity } from '@core/models/activity.model';
 import { Category } from '@core/models/category.model';
 import { ActivityGrid } from './activity-grid';
@@ -41,6 +42,11 @@ describe('ActivityGrid', () => {
     fixture.detectChanges();
   });
 
+  afterEach(async () => {
+    await remindmeDB.delete();
+    await remindmeDB.open();
+  });
+
   it("n'expose plus d'output d'édition de catégorie", () => {
     expect('editCategory' in component).toBe(false);
     expect('addActivity' in component).toBe(true);
@@ -63,6 +69,19 @@ describe('ActivityGrid', () => {
     expect(cards[0].querySelector('.category-count')?.textContent?.trim()).toBe('1');
     expect(cards[1].querySelector('.category-count')?.textContent?.trim()).toBe('0');
     expect(cards[1].textContent).toContain('Aucune activité');
+  });
+
+  it('chaque carte de catégorie porte rm-card-enter et --stagger-index = son index', () => {
+    const cards = Array.from(root().querySelectorAll<HTMLElement>('mat-card.category-card'));
+    expect(cards.length).toBe(2);
+    cards.forEach((card, index) => {
+      expect(card.classList.contains('rm-card-enter')).toBe(true);
+      expect(card.style.getPropertyValue('--stagger-index')).toBe(String(index));
+    });
+  });
+
+  it("les cards d'activité n'ont pas de classe de stagger", () => {
+    expect(root().querySelectorAll('app-activity-card .rm-card-enter').length).toBe(0);
   });
 
   it('le bouton « Ajouter » émet addActivity avec la catégorie', () => {

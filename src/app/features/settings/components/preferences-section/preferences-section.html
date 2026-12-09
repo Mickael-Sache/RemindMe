@@ -14,5 +14,20 @@
     >
       Notifications
     </mat-slide-toggle>
+
+    <mat-slide-toggle
+      [checked]="reducedMotion()"
+      [disabled]="systemReducedMotion()"
+      disabledInteractive
+      [aria-describedby]="systemReducedMotion() ? 'reduce-motion-hint' : ''"
+      (change)="onReduceMotionToggle($event)"
+    >
+      Réduire les animations
+    </mat-slide-toggle>
+    @if (systemReducedMotion()) {
+      <p id="reduce-motion-hint" class="preference-hint">
+        Un réglage de votre système réduit déjà les animations. Il est prioritaire sur ce paramètre.
+      </p>
+    }
   </mat-card-content>
 </mat-card>

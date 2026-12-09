@@ -5,15 +5,25 @@
 
   <div class="category-chips">
     @for (category of categories; track category.id; let i = $index) {
-      <div class="chip-row">
+      <div
+        class="chip-row"
+        [class]="swapClass(category.id!)"
+        (animationend)="onSwapAnimationEnd($event, category.id!)"
+      >
         @if (isDragMode()) {
-          <div class="chip-controls">
-            <button mat-icon-button [disabled]="i === 0" (click)="moveCategoryUp(i)">
+          <div class="chip-controls rm-controls-enter">
+            <button
+              mat-icon-button
+              [disabled]="i === 0"
+              [attr.aria-label]="'Monter ' + category.name"
+              (click)="moveCategoryUp(i)"
+            >
               <mat-icon>arrow_upward</mat-icon>
             </button>
             <button
               mat-icon-button
               [disabled]="i === categories.length - 1"
+              [attr.aria-label]="'Descendre ' + category.name"
               (click)="moveCategoryDown(i)"
             >
               <mat-icon>arrow_downward</mat-icon>

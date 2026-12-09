@@ -40,6 +40,15 @@ environnement jsdom, setup `src/test-setup.ts`).
   est asynchrone, ou attends explicitement la promesse.
 - Globaux mockés uniquement via `vi.stubGlobal` / `vi.spyOn` (restaurés en `afterEach`).
 - Code qui utilise `setTimeout` : faux timers et `vi.runOnlyPendingTimers()` avant la fin du test.
+- Un test affirme le résultat avant toute simulation ; une simulation (`animationend`, timers)
+  ne sert jamais à faire passer l'assertion principale.
+- Jamais d'élément ciblé par son index : utilise un libellé ou un attribut.
+- Pas de `afterEach` ni de mock inutiles (n'ajoute `remindmeDB.delete()` que dans les specs
+  qui utilisent Dexie).
+- Couvre les cas listés dans la section « tests » du plan, tous, dans l'ordre.
+- Tests indépendants du fuseau horaire : jamais `new Date().toISOString().split('T')[0]` pour
+  « aujourd'hui » (date UTC) ; utilise la date locale (année, mois, jour locaux) ou des dates
+  figées (`vi.setSystemTime`).
 
 ## Contraintes
 - Tu ne modifies QUE des fichiers `*.spec.ts`.

@@ -193,6 +193,40 @@ describe('backup-validator', () => {
       expect(isUser(user(overrides))).toBe(false);
     });
 
+    it('accepte reduceMotion absent, true ou false', () => {
+      expect(isUser(user())).toBe(true);
+      expect(isUser(user({ reduceMotion: true }))).toBe(true);
+      expect(isUser(user({ reduceMotion: false }))).toBe(true);
+    });
+
+    it.each([
+      ['chaîne "true"', 'true'],
+      ['nombre 1', 1],
+      ['null', null],
+      ['objet', {}],
+    ])('refuse reduceMotion non booléen : %s', (_label, reduceMotion) => {
+      expect(isUser(user({ reduceMotion }))).toBe(false);
+      expect(errorsOf(legacy({ users: [user({ reduceMotion })] }))).toContain(
+        'Profil n°1 invalide'
+      );
+    });
+
+    it('parseBackup conserve reduceMotion true et false', () => {
+      for (const value of [true, false]) {
+        const result = parseBackup(
+          JSON.stringify(envelope({ users: [user({ reduceMotion: value })] }))
+        );
+        expect(result.ok).toBe(true);
+        if (result.ok) expect(result.data.users[0].reduceMotion).toBe(value);
+      }
+    });
+
+    it("n'ajoute pas reduceMotion quand il est absent", () => {
+      const result = parseBackup(JSON.stringify(envelope()));
+      expect(result.ok).toBe(true);
+      if (result.ok) expect(result.data.users[0]).not.toHaveProperty('reduceMotion');
+    });
+
     it("indique l'index du profil fautif", () => {
       expect(errorsOf(legacy({ users: [user({ theme: 'x' })] }))).toContain('Profil n°1 invalide');
     });

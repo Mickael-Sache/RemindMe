@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
 import { MatSlideToggleChange, MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { MotionService } from '@core/services/motion.service';
 import { NotificationService } from '@core/services/notification.service';
 import { ThemeService } from '@core/services/theme.service';
 import { UserService } from '@core/services/user.service';
@@ -17,6 +18,7 @@ export class PreferencesSection {
   private readonly themeService = inject(ThemeService);
   private readonly notificationService = inject(NotificationService);
   private readonly userService = inject(UserService);
+  private readonly motionService = inject(MotionService);
   private readonly snackBar = inject(MatSnackBar);
 
   readonly user = this.userService.currentUser;
@@ -34,6 +36,25 @@ export class PreferencesSection {
       await this.themeService.setTheme(event.checked ? 'dark' : 'light');
     } catch {
       this.snackBar.open('Erreur lors de la sauvegarde du thème.', 'OK', { duration: 4000 });
+    }
+  }
+
+  readonly reducedMotion = this.motionService.reducedMotion;
+  readonly systemReducedMotion = this.motionService.systemReducedMotion;
+
+  async onReduceMotionToggle(event: MatSlideToggleChange): Promise<void> {
+    try {
+      await this.motionService.setUserReducedMotion(event.checked);
+      // No profile loaded: the update was a no-op, align the toggle with the effective state
+      if (event.source.checked !== this.reducedMotion()) {
+        event.source.checked = this.reducedMotion();
+      }
+    } catch {
+      // The database still holds the previous value: keep the toggle in sync with it
+      event.source.checked = !event.checked;
+      this.snackBar.open('Erreur lors de la sauvegarde de la préférence.', 'OK', {
+        duration: 4000,
+      });
     }
   }
 

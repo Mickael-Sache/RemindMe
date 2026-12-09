@@ -79,7 +79,8 @@ export function isUser(value: unknown): value is User {
     typeof value['avatar'] === 'string' &&
     isValidAvatar(value['avatar']) &&
     (value['theme'] === 'light' || value['theme'] === 'dark') &&
-    typeof value['notificationsEnabled'] === 'boolean'
+    typeof value['notificationsEnabled'] === 'boolean' &&
+    (value['reduceMotion'] === undefined || typeof value['reduceMotion'] === 'boolean')
   );
 }
 
@@ -104,13 +105,15 @@ function cleanActivity(a: Activity): Activity {
 }
 
 function cleanUser(u: User): User {
-  return {
+  const out: User = {
     id: u.id,
     name: u.name,
     avatar: u.avatar,
     theme: u.theme,
     notificationsEnabled: u.notificationsEnabled,
   };
+  if (u.reduceMotion !== undefined) out.reduceMotion = u.reduceMotion;
+  return out;
 }
 
 function hasUniqueIds(items: { id?: number }[]): boolean {

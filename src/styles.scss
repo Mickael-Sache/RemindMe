@@ -8,6 +8,7 @@
 @use 'styles/themes' as *; // Theme Material
 @use 'styles/variables' as *; // Variable CSS Customs
 @use 'styles/tokens'; // Customs variable
+@use 'styles/motion'; // Motion tokens, keyframes and reduced-motion gating
 
 // Include base style from Material once
 @include mat.core();

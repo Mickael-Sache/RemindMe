@@ -1,0 +1,50 @@
+:root {
+  --motion-duration-short: 150ms;
+  --motion-duration-medium: 250ms; // M3 medium1
+  --motion-duration-long: 400ms;
+  --motion-easing-standard: cubic-bezier(0.2, 0, 0, 1); // M3 standard
+  --motion-easing-emphasized-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1); // M3 entrée
+  --motion-stagger-step: 60ms;
+  --motion-stagger-max: 8; // au-delà de la 8e card, plus de délai supplémentaire
+}
+
+@keyframes rm-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rm-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes rm-check-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0) rotate(-45deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes rm-card-pulse {
+  40% {
+    transform: scale(1.03);
+  }
+}
+
+// Toutes les règles d'animation ajoutées par l'application vivent dans ce bloc :
+// elles n'existent pas quand le système ou la préférence demande de réduire les animations.
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce-motion) {
+    // 13b : view transitions, modales, avatar — 13c : cards
+  }
+}

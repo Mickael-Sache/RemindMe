@@ -128,6 +128,64 @@ describe('StorageService', () => {
       expect(second.users[0].id).toBe(first.users[0].id);
     });
 
+    it('round-trip conserve reduceMotion (true puis false)', async () => {
+      await seed();
+      await userService.getUser();
+
+      for (const value of [true, false]) {
+        await userService.updateUser({ reduceMotion: value });
+        const first = JSON.parse(await service.exportToJson()) as BackupEnvelope;
+        expect(first.users[0].reduceMotion).toBe(value);
+
+        await remindmeDB.users.clear();
+        await service.importFromJson(JSON.stringify(first));
+
+        const second = JSON.parse(await service.exportToJson()) as BackupEnvelope;
+        expect(second.users).toEqual(first.users);
+        expect((await remindmeDB.users.toArray())[0].reduceMotion).toBe(value);
+        expect(userService.currentUser()?.reduceMotion).toBe(value);
+      }
+    });
+
+    it("import d'un ancien fichier sans reduceMotion : accepté, champ non ajouté", async () => {
+      const old = {
+        format: BACKUP_FORMAT,
+        version: BACKUP_VERSION,
+        exportedAt: '2026-01-01T00:00:00.000Z',
+        categories: [],
+        activities: [],
+        users: [{ id: 2, name: 'Bob', avatar: '🙂', theme: 'dark', notificationsEnabled: false }],
+      };
+      await expect(service.importFromJson(JSON.stringify(old))).resolves.toEqual({
+        defaultProfileCreated: false,
+      });
+      const [stored] = await remindmeDB.users.toArray();
+      expect(stored).not.toHaveProperty('reduceMotion');
+    });
+
+    it('reduceMotion invalide : import rejeté sans écriture', async () => {
+      await seed();
+      const before = await counts();
+      const bad = {
+        categories: [],
+        activities: [],
+        users: [
+          {
+            id: 1,
+            name: 'Bob',
+            avatar: '🙂',
+            theme: 'dark',
+            notificationsEnabled: false,
+            reduceMotion: 'oui',
+          },
+        ],
+      };
+      await expect(service.importFromJson(JSON.stringify(bad))).rejects.toBeInstanceOf(
+        BackupValidationError
+      );
+      expect(await counts()).toEqual(before);
+    });
+
     it('accepte le format legacy', async () => {
       const legacy = {
         categories: [{ id: 5, name: 'Cat', icon: 'home', color: 'red', order: 1 }],

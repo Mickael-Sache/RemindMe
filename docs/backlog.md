@@ -8,7 +8,7 @@ Une entrée traitée est cochée, avec la référence du commit.
 
 ## Étape 14 — Mobile
 
-- [ ] **Titres des cartes de la page Paramètres en style global**
+- [x] **Titres des cartes de la page Paramètres en style global** (traitée en 14.4, commit `c859f25`)
   `src/styles.scss` contient `.settings-page .mat-mdc-card-title h2 { margin: 0; font-size: 1.17rem; }`,
   contraire à la convention « styles dans le composant ». La règle ne fuit pas hors de la page.
   À trancher lors de la reprise des styles de la page Paramètres pour le mobile : déplacer dans le
@@ -136,6 +136,12 @@ Une entrée traitée est cochée, avec la référence du commit.
   « 14 ». Non corrigé en 14.3, qui devait laisser le rendu bureau inchangé. Piste : rapprocher la
   pastille du coin, comme en mobile (4 px). Défaut antérieur à l'étape 14.
   *Origine : revue 14.3.*
+
+- [ ] **Titres de page absents et calendrier décalé en mobile**
+  Seuls les Paramètres ont un titre de page `h1` ; le dashboard et le calendrier n'en ont pas
+  (repère de navigation pour les lecteurs d'écran). En mobile, le calendrier commence 39 px plus bas
+  que les autres pages, à cause de l'en-tête du `MatCalendar`.
+  *Origine : validation visuelle 14.5.*
 
 ## Étape 17 — Retours d'usage
 

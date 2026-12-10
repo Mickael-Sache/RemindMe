@@ -123,12 +123,17 @@ Cibles et recouvrements, sur chaque page et chaque viewport, en haut de `main` p
   for (const el of document.querySelectorAll(sel)) {
     const r = el.getBoundingClientRect();
     if (r.width <= 1 || r.height <= 1 || !el.checkVisibility({ visibilityProperty: true })) continue;
-    if (Math.min(r.width, r.height) < seuil) {
+    // Champ Material : la zone cliquable est son cadre, pas la saisie seule (boutons exclus)
+    const cadre = el.matches('input, textarea, mat-select')
+      ? el.closest('mat-form-field')?.querySelector('.mat-mdc-text-field-wrapper')
+      : null;
+    const b = cadre?.getBoundingClientRect() ?? r;
+    if (Math.min(b.width, b.height) < seuil) {
       const tz = (
         el.querySelector('[class*="touch-target"]') ??
         el.parentElement.querySelector(':scope > [class*="touch-target"]')
       )?.getBoundingClientRect();
-      petits.push({ nom: nom(el), boite: taille(r), tactile: tz?.width ? taille(tz) : null });
+      petits.push({ nom: nom(el), boite: taille(b), tactile: tz?.width ? taille(tz) : null });
     }
     if (getComputedStyle(el).pointerEvents === 'none') continue;
     // Partie réellement visible : viewport, puis ancêtres qui rognent (dont main), jusqu'à un fixed
@@ -148,7 +153,8 @@ Cibles et recouvrements, sur chaque page et chaque viewport, en haut de `main` p
       .filter(([x, y]) => x > x1 && x < x2 && y > y1 && y < y2);
     const masques = points
       .map(([x, y]) => document.elementFromPoint(x, y))
-      .filter((h) => h && !el.contains(h) && !champ?.contains(h));
+      // Ni l'élément, ni son champ, ni un de ses conteneurs (cellule du calendrier) ne le recouvre
+      .filter((h) => h && !el.contains(h) && !h.contains(el) && !champ?.contains(h));
     if (masques.length) {
       const dessus = masques[0].closest(sel) ?? masques[0];
       recouverts.push({ nom: nom(el), par: nom(dessus), points: `${masques.length}/${points.length}` });
@@ -162,6 +168,7 @@ Interprétation :
   petite que la zone cliquable : si `tactile` (`.mat-mdc-button-touch-target` et équivalents) est
   renseigné, juge sur cette taille, sauf si les zones de deux voisins se chevauchent (juge alors sur
   `boite`). Moins de 24 px sur un côté : bloquant ; de 24 à moins de 48 px en mobile : mineur.
+  Pour la saisie d'un `mat-form-field`, `boite` est la taille du cadre du champ.
 - `recouverts` : un élément défilé hors de la zone visible n'y figure pas. Contenu de `main` passant
   sous un FAB en haut mais dégagé en bas de défilement : pas un défaut. Toujours recouvert en bas, ou
   élément fixe, header ou bottom-nav recouvert (FAB sur la bottom-nav) : bloquant. Confirme sur la

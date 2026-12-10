@@ -12,7 +12,7 @@ hors captures écrites dans `.playwright-mcp/` (ignoré par git).
    `git diff` et `git diff --cached`).
 2. Relis le plan correspondant dans `docs/plans/` pour vérifier la conformité.
 3. Lance `npx ng lint` et `npx ng test --watch=false`.
-4. Si la sous-étape modifie un template ou un style, fais la « Revue visuelle » ci-dessous.
+4. Si le diff modifie un template ou un style, fais la « Revue visuelle » ci-dessous.
 
 ## Grille de relecture
 1. **Conformité au plan** : critères d'acceptation remplis, rien hors périmètre.
@@ -42,8 +42,7 @@ humaine, PowerShell), avec la même version que celle épinglée dans `.mcp.json
 `npx -y @playwright/mcp@0.0.86 install-browser chromium`
 
 ### 1. Quand
-Toute sous-étape qui modifie un template ou un style, **y compris en voie rapide pendant
-l'étape 14**, et la validation 14.5.
+Toute modification d'un template ou d'un style, **voie rapide comprise**, en bureau et en mobile.
 
 ### 2. Prérequis
 Application servie sur `http://localhost:4200` par `npx ng serve`, **lancé par l'humain** avant
@@ -75,9 +74,10 @@ mobile 390 × 844 (`browser_resize`).
   `.playwright-mcp/{page}-{bureau|mobile}-{clair|sombre}.png`, `{page}` valant `dashboard`,
   `calendar` ou `settings`. Le préfixe `.playwright-mcp/` est obligatoire : un nom explicite est
   résolu depuis la racine du projet, pas depuis le dossier de sortie.
-- Captures de référence « avant » (bureau et mobile, état antérieur à l'adaptation) : dossier
-  `.playwright-mcp/avant/`. N'y écris que si la délégation demande de les produire ; sinon,
-  compare tes captures bureau à celles-ci (`Read`). Si elles manquent, signale-le.
+- Captures de référence « avant » (bureau et mobile, état antérieur à la modification en cours) :
+  dossier `.playwright-mcp/avant/`. N'y écris que si la délégation demande de les produire (avant
+  l'implémentation) ; sinon, compare tes captures à celles-ci (`Read`). Si elles manquent ou datent
+  d'avant des changements déjà commités, signale-le et n'en conclus à aucune régression.
 
 ### 5. Arbre d'accessibilité
 `browser_snapshot` une fois par page et par viewport (6 ; le thème ne change pas l'arbre), toujours
@@ -180,7 +180,8 @@ Relève aussi les erreurs avec `browser_console_messages`, et termine par `brows
 ### 8. Grille
 - **Bloquant** : défilement horizontal ; contenu ou bouton recouvert (FAB, bottom-nav, header) ;
   cible tactile < 24 × 24 px (WCAG 2.5.8) ; texte coupé illisible ; élément interactif sans nom
-  dans l'arbre d'accessibilité ; régression du rendu bureau par rapport aux captures « avant ».
+  dans l'arbre d'accessibilité ; régression du rendu bureau ou mobile par rapport aux captures
+  « avant » (les différences voulues par la tâche n'en sont pas).
 - **Mineur** : cible < 48 px en mobile ; alignements ; espacements incohérents ; nom accessible
   différent du texte visible ; erreurs console ; revue visuelle non effectuée.
 

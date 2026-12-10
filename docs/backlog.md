@@ -16,7 +16,26 @@ Une entrée traitée est cochée, avec la référence du commit.
   (`src/styles/_mixins.scss`) pour éviter la duplication.
   *Origine : revue des modifications hors workflow, étape 12 (commit `a20f6df`).*
 
+## Étape 15 — PWA
+
+- [ ] **Marges de sécurité iOS non gérées (PWA installée)**
+  `index.html` n'a pas `viewport-fit=cover` et la barre de navigation basse n'utilise pas
+  `env(safe-area-inset-bottom)` : sur un iPhone, elle peut être gênée par la zone de l'indicateur
+  d'accueil. À vérifier avec le test d'installation iOS de l'étape 15.
+  *Origine : plan étape 14, constat hors périmètre.*
+
 ## Étape 16 — Qualité
+
+- [ ] **Bottom-nav : nom accessible différent du texte visible (WCAG 2.5.3)**
+  `bottom-nav.html` : `aria-label` « Tableau de bord » pour le texte « Accueil », « Paramètres » pour
+  « Réglages ». La commande vocale ne reconnaît pas le texte affiché. Piste : retirer les
+  `aria-label` ou les faire commencer par le texte visible.
+  *Origine : plan étape 14, constat hors périmètre.*
+
+- [ ] **`index.html` : `lang="en"` alors que l'interface est en français**
+  Les lecteurs d'écran prononcent le texte avec des règles anglaises (WCAG 3.1.1). Passer à
+  `lang="fr"`.
+  *Origine : plan étape 14, constat hors périmètre.*
 
 - [ ] **Focus perdu après déplacement d'une catégorie (mode « Réorganiser »)**
   `CategorySidebar` (`features/dashboard/components/category-sidebar/`) : après un clic sur ↑ / ↓,
@@ -66,6 +85,11 @@ Une entrée traitée est cochée, avec la référence du commit.
   *Origine : plan étape 13, décision D3.*
 
 ## Étape 18 — Audit de simplification
+
+- [ ] **`ActivityFeed` : composant vide et non utilisé**
+  `features/dashboard/components/activity-feed/` : classe vide, jamais référencée. À supprimer lors
+  de l'audit de simplification.
+  *Origine : plan étape 14, constat hors périmètre.*
 
 - [ ] **`CategorySidebar` : mutation directe du signal du service et erreur de `reorder()` ignorée**
   `moveCategoryUp/Down` font `categoryService.categories.set(...)` depuis le composant (signal

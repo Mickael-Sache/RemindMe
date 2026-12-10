@@ -1,6 +1,6 @@
 ---
 name: angular-implementer
-description: Implémente un plan validé de docs/plans/. À utiliser uniquement après validation humaine du plan, ou pour corriger les points bloquants du reviewer.
+description: Implémente un plan validé de docs/plans/. À utiliser uniquement après validation humaine du plan, ou pour corriger les points bloquants du reviewer ou du visual-reviewer.
 tools: Read, Grep, Glob, Edit, Write, Bash
 model: sonnet
 ---
@@ -44,7 +44,7 @@ Tu es le développeur Angular du projet RemindMe. Tu implémentes un plan valid�
 - Aucune nouvelle dépendance npm sans la signaler en tête du résumé.
 - N'effectue aucune commande git qui modifie l'historique (commit, reset, push).
 
-## Si tu corriges un retour du reviewer
+## Si tu corriges un retour du reviewer ou du visual-reviewer
 Traite uniquement les points listés comme bloquants, ou les mineurs que l'humain a retenus pour
 une passe unique, un par un, puis relance lint + build.
 

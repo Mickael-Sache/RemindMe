@@ -80,6 +80,8 @@ Règles d'architecture :
 - Textes UI en français, dates en `fr-FR`.
 - Accessibilité : `aria-label` sur tout bouton icône, Échap ferme les dialogs,
   contraste WCAG AA.
+- En mobile, toute cible fait au moins 24 × 24 px, et au moins 40 px de haut pour une action
+  principale.
 - Suppressions et reset passent toujours par `ConfirmDialog` (`openConfirmDialog`).
 - `Notification.requestPermission()` uniquement suite à un clic, jamais au chargement.
 - Ne pas ajouter de dépendance npm sans le signaler explicitement dans le résumé.
@@ -117,9 +119,11 @@ La session principale orchestre ; les agents sont dans `.claude/agents/`.
 2. **STOP : validation humaine du plan.**
 3. **angular-implementer** → implémente le plan validé.
 4. **test-writer** → tests de la logique ajoutée.
-5. **reviewer** → liste bloquant / mineur. Si bloquants : retour en 3, 2 boucles max,
-   puis demander à l'humain.
-6. Vérifier la définition de « terminé », puis proposer le message de commit
+5. **reviewer** (relecture du code) → liste bloquant / mineur.
+6. **visual-reviewer** (revue visuelle : tailles, mises en page, clair/sombre, bureau/mobile)
+   → liste bloquant / mineur. Bloquants en 5 ou 6 : retour en 3, 2 boucles max, puis demander
+   à l'humain.
+7. Vérifier la définition de « terminé », puis proposer le message de commit
    et la mise à jour de `docs/roadmap.md`.
 
 Règles :
@@ -133,25 +137,29 @@ Règles :
   et en exécution. Rien d'autre.
 - Deux voies :
   - **Voie normale** (nouvelle fonctionnalité, logique, service, schéma Dexie, plusieurs
-    composants) : planner, validation, implementer, test-writer, reviewer (pipeline ci-dessus).
+    composants) : planner, validation, implementer, test-writer, reviewer puis visual-reviewer
+    (pipeline ci-dessus).
   - **Voie rapide** (retouche visuelle ou correction locale : styles ou template, 3 fichiers
     maximum, sans logique ni données) : angular-implementer directement, avec une consigne
-    courte, puis reviewer (revue visuelle bureau et mobile, voir `.claude/agents/reviewer.md`),
-    puis vérification visuelle humaine. Ni planner ni test-writer.
+    courte, puis visual-reviewer seul (plus reviewer si du TypeScript a été modifié), puis
+    vérification visuelle humaine. Ni planner ni test-writer.
   - En cas de doute sur la voie, demande à l'humain avant de lancer un agent.
 - Le planner est lancé une fois par étape ou sous-étape. Les retouches du plan sont regroupées
   en une seule passe, en reprenant le planner existant plutôt qu'en lancer un nouveau.
 - Seuls les points bloquants déclenchent une boucle de correction. Les mineurs sont présentés
   à l'humain, qui décide : une passe unique de l'implementer, ou un ajout à `docs/backlog.md`.
 - Annonce clairement le début et la fin de chaque agent qui modifie des fichiers. Aucun commit
-  humain entre les deux. Le commit d'une sous-étape suit le verdict OK du reviewer.
+  humain entre les deux. Le commit d'une sous-étape suit le verdict OK des revues.
+- Un critère d'acceptation du plan non tenu est un point bloquant.
+- Tout code modifié après un verdict repasse en revue ciblée avant commit.
+- La session principale ne fait plus de vérification visuelle elle-même.
 
 ## Définition de « terminé »
 
 - [ ] `ng lint` : 0 erreur
 - [ ] `ng test` : vert
 - [ ] `ng build --configuration=production` : OK
-- [ ] reviewer : aucun point bloquant
+- [ ] reviewer et visual-reviewer (selon la voie) : aucun point bloquant
 - [ ] vérification visuelle par l'humain (`ng serve`), en thème clair et sombre.
       Pour toute animation, elle est **bloquante** : jsdom n'exécute ni CSS ni animations
 - [ ] mise à jour de la roadmap proposée

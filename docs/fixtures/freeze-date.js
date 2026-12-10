@@ -1,5 +1,5 @@
 /*
- * Chargé par le seul navigateur de revue visuelle (`--init-script` dans `.mcp.json`),
+ * Chargé par le seul navigateur de revue visuelle (`--init-script` dans `.claude/agents/visual-reviewer.md`),
  * jamais par l'application.
  * Fige la date courante au 2026-12-14 à 10:00, heure locale : seuls `Date` appelé sans argument
  * et `Date.now()` sont remplacés, les autres constructions de `Date` sont inchangées.

@@ -1,3 +1,8 @@
+@use 'styles/breakpoints' as bp;
+@use 'styles/mixins' as mix;
+
+@include mix.card-title;
+
 .data-actions {
   padding-top: 1rem;
 }
@@ -25,4 +30,14 @@
 .reset-btn {
   --mat-button-outlined-label-text-color: var(--mat-sys-error);
   --mat-button-outlined-outline-color: var(--mat-sys-error);
+}
+
+@include bp.mobile {
+  .buttons {
+    flex-direction: column;
+
+    button {
+      width: 100%;
+    }
+  }
 }

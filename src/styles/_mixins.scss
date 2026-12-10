@@ -1,0 +1,7 @@
+/** Titre h2 d'une carte de Paramètres : taille des titres du dashboard, sans marges par défaut. */
+@mixin card-title {
+  .mat-mdc-card-title h2 {
+    margin: 0;
+    font-size: 1.17rem;
+  }
+}

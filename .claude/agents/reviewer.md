@@ -66,7 +66,9 @@ doit s'ouvrir sur décembre 2026 avec le 14 comme « aujourd'hui ». Sinon, sign
 ### 4. Matrice de 12 captures
 3 pages (`/dashboard`, `/calendar`, `/settings`) × 2 thèmes × 2 viewports : bureau 1440 × 900 et
 mobile 390 × 844 (`browser_resize`).
-- Après chaque navigation, attends le rendu (`browser_wait_for`) avant de capturer ou mesurer.
+- Après chaque navigation, attends le rendu (`browser_wait_for`) avant de capturer ou mesurer, sur le
+  texte de la page : « Mes activités » (`/dashboard`), « À venir » (`/calendar`), « Réinitialiser »
+  (`/settings`).
 - Ordre : thème en boucle externe, clair puis sombre. Une seule bascule, par le bouton du header
   « Passer en thème sombre ».
 - `browser_take_screenshot` avec `filename` :
@@ -78,13 +80,21 @@ mobile 390 × 844 (`browser_resize`).
   compare tes captures bureau à celles-ci (`Read`). Si elles manquent, signale-le.
 
 ### 5. Arbre d'accessibilité
-`browser_snapshot` une fois par page et par viewport (6 ; le thème ne change pas l'arbre).
+`browser_snapshot` une fois par page et par viewport (6 ; le thème ne change pas l'arbre), toujours
+avec `filename` (l'affichage direct fait environ 300 lignes et sature le contexte) :
+`.playwright-mcp/{page}-{bureau|mobile}.yml`, ou `.playwright-mcp/avant/{page}-{bureau|mobile}.yml`
+quand tu produis les références. Le préfixe `.playwright-mcp/` est obligatoire, comme pour les
+captures. Consulte ensuite le fichier avec `Read` ou `Grep`.
 
 ### 6. Défilement interne
 La page défile dans `main.layout-content`, pas dans le document : une capture « page entière »
 (`fullPage`) ne montre que le viewport. Si `scrollHeight > clientHeight`, fais défiler `main`
 puis prends une capture complémentaire `{page}-{viewport}-{thème}-bas.png` (même dossier) :
 `() => { const m = document.querySelector('main.layout-content'); m.scrollTop = m.scrollHeight; }`
+
+La position de défilement de `main` persiste après `browser_resize` ou une bascule de thème sans
+rechargement. Avant chaque capture principale, remets-la en haut :
+`() => { document.querySelector('main.layout-content').scrollTop = 0; }`
 
 ### 7. Mesures
 Débordement horizontal, sur chaque page et chaque viewport (`browser_evaluate`) :
@@ -98,6 +108,66 @@ Débordement horizontal, sur chaque page et chaque viewport (`browser_evaluate`)
   };
 }
 ```
+Cibles et recouvrements, sur chaque page et chaque viewport, en haut de `main` puis, si
+`verticalScroll`, en bas (`browser_evaluate`, lecture seule) :
+```js
+() => {
+  const sel =
+    'a[href], button, input, select, textarea, [role=button], [role=checkbox], [role=switch], [role=tab], [role=option], [tabindex]:not([tabindex="-1"])';
+  const nom = (e) =>
+    (e.getAttribute('aria-label') || e.textContent.trim() || `${e.tagName}.${e.className}`).slice(0, 40);
+  const taille = (r) => `${Math.round(r.width)}x${Math.round(r.height)}`;
+  const seuil = innerWidth < 768 ? 48 : 24;
+  const petits = [];
+  const recouverts = [];
+  for (const el of document.querySelectorAll(sel)) {
+    const r = el.getBoundingClientRect();
+    if (r.width <= 1 || r.height <= 1 || !el.checkVisibility({ visibilityProperty: true })) continue;
+    if (Math.min(r.width, r.height) < seuil) {
+      const tz = (
+        el.querySelector('[class*="touch-target"]') ??
+        el.parentElement.querySelector(':scope > [class*="touch-target"]')
+      )?.getBoundingClientRect();
+      petits.push({ nom: nom(el), boite: taille(r), tactile: tz?.width ? taille(tz) : null });
+    }
+    if (getComputedStyle(el).pointerEvents === 'none') continue;
+    // Partie réellement visible : viewport, puis ancêtres qui rognent (dont main), jusqu'à un fixed
+    let [x1, y1, x2, y2] = [0, 0, innerWidth, innerHeight];
+    for (let p = el; p && p !== document.body; p = p.parentElement) {
+      const s = getComputedStyle(p);
+      if (p !== el && s.overflow !== 'visible') {
+        const c = p.getBoundingClientRect();
+        [x1, y1] = [Math.max(x1, c.left), Math.max(y1, c.top)];
+        [x2, y2] = [Math.min(x2, c.right), Math.min(y2, c.bottom)];
+      }
+      if (s.position === 'fixed') break;
+    }
+    const champ = el.closest('label, mat-checkbox, mat-slide-toggle, mat-radio-button, mat-form-field');
+    const points = [[0.5, 0.5], [0.15, 0.5], [0.85, 0.5], [0.5, 0.15], [0.5, 0.85]]
+      .map(([fx, fy]) => [r.left + fx * r.width, r.top + fy * r.height])
+      .filter(([x, y]) => x > x1 && x < x2 && y > y1 && y < y2);
+    const masques = points
+      .map(([x, y]) => document.elementFromPoint(x, y))
+      .filter((h) => h && !el.contains(h) && !champ?.contains(h));
+    if (masques.length) {
+      const dessus = masques[0].closest(sel) ?? masques[0];
+      recouverts.push({ nom: nom(el), par: nom(dessus), points: `${masques.length}/${points.length}` });
+    }
+  }
+  return { largeur: innerWidth, petits, recouverts };
+}
+```
+Interprétation :
+- `petits` liste les boîtes sous 24 px (bureau) ou 48 px (mobile). La boîte visible peut être plus
+  petite que la zone cliquable : si `tactile` (`.mat-mdc-button-touch-target` et équivalents) est
+  renseigné, juge sur cette taille, sauf si les zones de deux voisins se chevauchent (juge alors sur
+  `boite`). Moins de 24 px sur un côté : bloquant ; de 24 à moins de 48 px en mobile : mineur.
+- `recouverts` : un élément défilé hors de la zone visible n'y figure pas. Contenu de `main` passant
+  sous un FAB en haut mais dégagé en bas de défilement : pas un défaut. Toujours recouvert en bas, ou
+  élément fixe, header ou bottom-nav recouvert (FAB sur la bottom-nav) : bloquant. Confirme sur la
+  capture. Le texte non interactif sous un FAB ou le header n'est pas mesuré : vérifie-le sur les
+  captures.
+
 Relève aussi les erreurs avec `browser_console_messages`, et termine par `browser_close`.
 
 ### 8. Grille

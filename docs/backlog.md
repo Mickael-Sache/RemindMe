@@ -143,6 +143,13 @@ Une entrée traitée est cochée, avec la référence du commit.
   que les autres pages, à cause de l'en-tête du `MatCalendar`.
   *Origine : validation visuelle 14.5.*
 
+- [ ] **Dashboard mobile : cibles tactiles sous 48 px**
+  Mesuré à 390 × 844 : boutons du header 32 × 32, logo 24 × 24, « Réorganiser » et les boutons
+  « Ajouter » des cartes de catégorie (`activity-grid.html`) à 32 px de haut. Toutes respectent le
+  minimum de 24 px. À trancher : si « Ajouter » est une action principale, il doit faire au moins
+  40 px de haut.
+  *Origine : test à blanc de la revue visuelle sur le dashboard, après l'étape 14.*
+
 ## Étape 17 — Retours d'usage
 
 - [ ] **Animation de validation au calendrier**

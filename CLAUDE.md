@@ -139,6 +139,8 @@ Règles :
     maximum, sans logique ni données) : angular-implementer directement, avec une consigne
     courte, puis vérification visuelle humaine. Reviewer uniquement si du TypeScript a été
     modifié. Ni planner ni test-writer.
+    Exception pendant l'étape 14 : le reviewer est lancé aussi en voie rapide, pour la revue
+    visuelle.
   - En cas de doute sur la voie, demande à l'humain avant de lancer un agent.
 - Le planner est lancé une fois par étape ou sous-étape. Les retouches du plan sont regroupées
   en une seule passe, en reprenant le planner existant plutôt qu'en lancer un nouveau.

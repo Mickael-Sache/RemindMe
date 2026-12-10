@@ -1,3 +1,5 @@
+@use 'styles/breakpoints' as bp;
+
 .activity-card {
   margin-bottom: 0.5rem;
   background: var(--card-alternate-bg);
@@ -39,6 +41,10 @@
       width: 14px;
       height: 14px;
       margin-right: 4px;
+    }
+
+    @include bp.mobile {
+      height: 40px;
     }
   }
 

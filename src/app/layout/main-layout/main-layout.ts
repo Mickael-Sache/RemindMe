@@ -17,6 +17,7 @@ import { BottomNav } from '@layout/bottom-nav/bottom-nav';
 export class MainLayout {
   private breakpointObserver = inject(BreakpointObserver);
 
+  // Même valeur que $mobile-max (src/styles/_breakpoints.scss) : à modifier ensemble.
   isMobile$ = this.breakpointObserver
     .observe('(max-width: 767px)')
     .pipe(map(result => result.matches));

@@ -76,6 +76,22 @@ Une entrée traitée est cochée, avec la référence du commit.
   correction du spec du calendrier ci-dessus.
   *Origine : consigne « tests indépendants du fuseau horaire », bilan étape 13.*
 
+- [ ] **« Marquer comme fait » enregistre la date de la veille juste après minuit**
+  `ActivityService.markAsDone` calcule « aujourd'hui » avec `new Date().toISOString().split('T')[0]`
+  (date UTC). En France, entre minuit et 1 h (2 h en été), la date enregistrée est celle de la
+  veille : le bouton ne passe pas à « Réalisé » (`isDoneToday` faux) et la prochaine échéance est
+  avancée d'un jour. Piste : formater la date locale (année, mois, jour) dans un helper partagé.
+  *Origine : spec de la fixture, sous-étape 14.0 (constaté à la lecture du code, non testé).*
+
+- [ ] **`ReminderService` lit les dates `YYYY-MM-DD` comme minuit UTC**
+  `nextDueAt` et `isDoneToday` font `new Date(chaîne)` sur une date sans heure : à l'ouest de
+  Greenwich, la date locale obtenue est celle de la veille (échéances avancées d'un jour,
+  « réalisé aujourd'hui » faux). Aucun effet en France. Piste : analyser la chaîne en date locale,
+  avec le même helper que l'entrée précédente ; vérifier aussi `calendar.ts` et les pipes de date.
+  `demo-fixture.spec.ts` contourne le défaut (dates converties à midi local) : à revoir avec la
+  correction.
+  *Origine : spec de la fixture, sous-étape 14.0.*
+
 ## Étape 17 — Retours d'usage
 
 - [ ] **Animation de validation au calendrier**

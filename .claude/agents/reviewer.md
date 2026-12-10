@@ -37,7 +37,9 @@ hors captures écrites dans `.playwright-mcp/` (ignoré par git).
 Serveur MCP `playwright` (`.mcp.json`) : il est lancé par `cmd /c`, donc sous **Windows natif
 uniquement** (ni WSL, ni macOS, ni Linux). Si les outils `mcp__playwright__*` sont absents ou en
 échec (serveur non approuvé, navigateur non installé), indique « revue visuelle non effectuée »
-avec la cause.
+avec la cause. Si Chromium n'est pas installé, cite la commande suivante sans l'exécuter (action
+humaine, PowerShell), avec la même version que celle épinglée dans `.mcp.json` :
+`npx -y @playwright/mcp@0.0.86 install-browser chromium`
 
 ### 1. Quand
 Toute sous-étape qui modifie un template ou un style, **y compris en voie rapide pendant

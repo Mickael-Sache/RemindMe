@@ -131,6 +131,12 @@ Une entrée traitée est cochée, avec la référence du commit.
   la transition (probablement `transition.ready`, à confirmer). Défaut issu de l'étape 13.
   *Origine : contrôle visuel de la sous-étape 14.2.*
 
+- [ ] **Calendrier : la pastille de retard chevauche le numéro du jour à 1024 px**
+  `calendar.scss` (~l. 92-93, `top/right: 10px` hors mobile) : environ 1 px de chevauchement sur le
+  « 14 ». Non corrigé en 14.3, qui devait laisser le rendu bureau inchangé. Piste : rapprocher la
+  pastille du coin, comme en mobile (4 px). Défaut antérieur à l'étape 14.
+  *Origine : revue 14.3.*
+
 ## Étape 17 — Retours d'usage
 
 - [ ] **Animation de validation au calendrier**

@@ -116,6 +116,21 @@ Une entrée traitée est cochée, avec la référence du commit.
   un `label` (en gardant `role="search"` sur un conteneur). Défaut antérieur à l'étape 14.
   *Origine : essai du script de mesure de la revue visuelle, après la revue 14.1.*
 
+- [ ] **Chips de filtre par catégorie inaccessibles au clavier**
+  `category-sidebar.html` (~l. 34-41) : les `mat-chip` n'ont qu'un `(click)`. Elles ne sont ni
+  focusables ni annoncées comme boutons, et leur état sélectionné n'est pas exposé : on ne peut pas
+  filtrer sans souris ni toucher (WCAG 2.1.1 et 4.1.2). Environ 24 px de haut en mobile. Piste :
+  `mat-chip-listbox` / `mat-chip-option`, ou des boutons avec `aria-pressed`. À traiter avec le test
+  de navigation au clavier de l'étape 16. Défaut antérieur à l'étape 14.
+  *Origine : revue 14.2.*
+
+- [ ] **Erreur console `AbortError` au changement de page quand les animations sont réduites**
+  `app.config.ts` (~l. 36) : `transition.skipTransition()` provoque
+  « AbortError: Transition was skipped » en console lors d'une navigation interne avec « Réduire les
+  animations » activé. Aucun effet visible constaté. Piste : intercepter le rejet de la promesse de
+  la transition (probablement `transition.ready`, à confirmer). Défaut issu de l'étape 13.
+  *Origine : contrôle visuel de la sous-étape 14.2.*
+
 ## Étape 17 — Retours d'usage
 
 - [ ] **Animation de validation au calendrier**

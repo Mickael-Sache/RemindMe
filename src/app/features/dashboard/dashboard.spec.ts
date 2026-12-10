@@ -70,6 +70,23 @@ describe('Dashboard', () => {
     expect(grid!.querySelector('mat-card-header button')).toBeNull();
   });
 
+  it('donne un aria-label aux deux FAB', () => {
+    const fabs = (fixture.nativeElement as HTMLElement).querySelector('.fab-container')!;
+    const iconOf = (label: string): string | undefined =>
+      fabs.querySelector(`button[aria-label="${label}"] mat-icon`)?.textContent?.trim();
+
+    expect(iconOf('Ajouter une catégorie')).toBe('create_new_folder');
+    expect(iconOf('Ajouter une activité')).toBe('add');
+  });
+
+  it('place le filtre des catégories avant la grille dans le DOM', () => {
+    const host = fixture.nativeElement as HTMLElement;
+    const sidebar = host.querySelector('app-category-sidebar')!;
+    const main = host.querySelector('.dashboard-main')!;
+
+    expect(sidebar.compareDocumentPosition(main) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   describe('modales de formulaire', () => {
     const category: Category = { id: 3, name: 'Jardin', icon: 'yard', color: '#4caf50' };
     const activity: Activity = {

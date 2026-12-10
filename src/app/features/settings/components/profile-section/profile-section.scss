@@ -1,3 +1,8 @@
+@use 'styles/breakpoints' as bp;
+@use 'styles/mixins' as mix;
+
+@include mix.card-title;
+
 .profile-form {
   display: flex;
   flex-direction: column;
@@ -77,4 +82,15 @@
 .actions {
   display: flex;
   justify-content: flex-end;
+}
+
+@include bp.mobile {
+  .image-actions {
+    flex-direction: column;
+  }
+
+  .image-actions button,
+  .actions button {
+    width: 100%;
+  }
 }

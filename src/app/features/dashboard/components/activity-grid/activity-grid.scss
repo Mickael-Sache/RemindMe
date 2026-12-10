@@ -1,3 +1,5 @@
+@use 'styles/breakpoints' as bp;
+
 mat-card-title {
   display: flex;
   align-items: center;
@@ -21,8 +23,20 @@ mat-card-title {
     grid-template-columns: repeat(2, 1fr);
   }
 
-  @media (max-width: 767px) {
-    grid-template-columns: 1fr;
+  @include bp.compact {
+    &.grid--double {
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    }
+  }
+
+  // Cibler aussi les variantes : leur spécificité dépasse celle de .activity-grid seul.
+  @include bp.mobile {
+    &,
+    &.grid--single,
+    &.grid--double {
+      grid-template-columns: 1fr;
+      max-width: none;
+    }
   }
 }
 

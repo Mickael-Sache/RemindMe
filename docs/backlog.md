@@ -8,7 +8,7 @@ Une entrée traitée est cochée, avec la référence du commit.
 
 ## Étape 14 — Mobile
 
-- [ ] **Titres des cartes de la page Paramètres en style global**
+- [x] **Titres des cartes de la page Paramètres en style global** (traitée en 14.4, commit `c859f25`)
   `src/styles.scss` contient `.settings-page .mat-mdc-card-title h2 { margin: 0; font-size: 1.17rem; }`,
   contraire à la convention « styles dans le composant ». La règle ne fuit pas hors de la page.
   À trancher lors de la reprise des styles de la page Paramètres pour le mobile : déplacer dans le
@@ -16,7 +16,35 @@ Une entrée traitée est cochée, avec la référence du commit.
   (`src/styles/_mixins.scss`) pour éviter la duplication.
   *Origine : revue des modifications hors workflow, étape 12 (commit `a20f6df`).*
 
+## Étape 15 — PWA
+
+- [ ] **Bundle initial proche du seuil d'erreur du build**
+  972,97 kB au build prod après la 14.1 (944,17 avant), pour une erreur à 1 MB dans
+  `angular.json` : environ 27 kB de marge, alors que l'étape 15 enregistre le service worker. La
+  hausse vient du provider global `MAT_DIALOG_DEFAULT_OPTIONS`, qui fait entrer le module dialog
+  dans le bundle initial. À vérifier avant l'étape 15 : comparer la taille totale avant et après
+  dans les stats du build, puis réduire le bundle (voir la tâche de budget de l'étape 16) ou
+  ajuster le seuil.
+  *Origine : revue 14.1.*
+
+- [ ] **Marges de sécurité iOS non gérées (PWA installée)**
+  `index.html` n'a pas `viewport-fit=cover` et la barre de navigation basse n'utilise pas
+  `env(safe-area-inset-bottom)` : sur un iPhone, elle peut être gênée par la zone de l'indicateur
+  d'accueil. À vérifier avec le test d'installation iOS de l'étape 15.
+  *Origine : plan étape 14, constat hors périmètre.*
+
 ## Étape 16 — Qualité
+
+- [ ] **Bottom-nav : nom accessible différent du texte visible (WCAG 2.5.3)**
+  `bottom-nav.html` : `aria-label` « Tableau de bord » pour le texte « Accueil », « Paramètres » pour
+  « Réglages ». La commande vocale ne reconnaît pas le texte affiché. Piste : retirer les
+  `aria-label` ou les faire commencer par le texte visible.
+  *Origine : plan étape 14, constat hors périmètre.*
+
+- [ ] **`index.html` : `lang="en"` alors que l'interface est en français**
+  Les lecteurs d'écran prononcent le texte avec des règles anglaises (WCAG 3.1.1). Passer à
+  `lang="fr"`.
+  *Origine : plan étape 14, constat hors périmètre.*
 
 - [ ] **Focus perdu après déplacement d'une catégorie (mode « Réorganiser »)**
   `CategorySidebar` (`features/dashboard/components/category-sidebar/`) : après un clic sur ↑ / ↓,
@@ -57,6 +85,64 @@ Une entrée traitée est cochée, avec la référence du commit.
   correction du spec du calendrier ci-dessus.
   *Origine : consigne « tests indépendants du fuseau horaire », bilan étape 13.*
 
+- [ ] **« Marquer comme fait » enregistre la date de la veille juste après minuit**
+  `ActivityService.markAsDone` calcule « aujourd'hui » avec `new Date().toISOString().split('T')[0]`
+  (date UTC). En France, entre minuit et 1 h (2 h en été), la date enregistrée est celle de la
+  veille : le bouton ne passe pas à « Réalisé » (`isDoneToday` faux) et la prochaine échéance est
+  avancée d'un jour. Piste : formater la date locale (année, mois, jour) dans un helper partagé.
+  *Origine : spec de la fixture, sous-étape 14.0 (constaté à la lecture du code, non testé).*
+
+- [ ] **`ReminderService` lit les dates `YYYY-MM-DD` comme minuit UTC**
+  `nextDueAt` et `isDoneToday` font `new Date(chaîne)` sur une date sans heure : à l'ouest de
+  Greenwich, la date locale obtenue est celle de la veille (échéances avancées d'un jour,
+  « réalisé aujourd'hui » faux). Aucun effet en France. Piste : analyser la chaîne en date locale,
+  avec le même helper que l'entrée précédente ; vérifier aussi `calendar.ts` et les pipes de date.
+  `demo-fixture.spec.ts` contourne le défaut (dates converties à midi local) : à revoir avec la
+  correction.
+  *Origine : spec de la fixture, sous-étape 14.0.*
+
+- [ ] **Calendrier : libellés Material en anglais**
+  Les boutons du `MatCalendar` ont des noms accessibles en anglais (« Previous month »), alors que
+  l'interface est en français. Piste : fournir un `MatDatepickerIntl` traduit.
+  *Origine : répétition à blanc de la revue visuelle, sous-étape 14.0.*
+
+- [ ] **Badge de rappel : « En retard de (40 j) » mal formulé**
+  `reminder-badge.ts` (~l. 28) : les parenthèses coupent la phrase. Piste : « En retard de 40 j ».
+  *Origine : répétition à blanc de la revue visuelle, sous-étape 14.0.*
+
+- [ ] **Header : zone cliquable du champ « Rechercher » limitée à la saisie**
+  `header.html` (~l. 8) : le cadre `.search-bar` est un `div`, un clic sur l'icône ou les marges ne
+  donne pas le focus ; la cible mesurée fait 422 × 18 px en bureau. Piste : remplacer le `div` par
+  un `label` (en gardant `role="search"` sur un conteneur). Défaut antérieur à l'étape 14.
+  *Origine : essai du script de mesure de la revue visuelle, après la revue 14.1.*
+
+- [ ] **Chips de filtre par catégorie inaccessibles au clavier**
+  `category-sidebar.html` (~l. 34-41) : les `mat-chip` n'ont qu'un `(click)`. Elles ne sont ni
+  focusables ni annoncées comme boutons, et leur état sélectionné n'est pas exposé : on ne peut pas
+  filtrer sans souris ni toucher (WCAG 2.1.1 et 4.1.2). Environ 24 px de haut en mobile. Piste :
+  `mat-chip-listbox` / `mat-chip-option`, ou des boutons avec `aria-pressed`. À traiter avec le test
+  de navigation au clavier de l'étape 16. Défaut antérieur à l'étape 14.
+  *Origine : revue 14.2.*
+
+- [ ] **Erreur console `AbortError` au changement de page quand les animations sont réduites**
+  `app.config.ts` (~l. 36) : `transition.skipTransition()` provoque
+  « AbortError: Transition was skipped » en console lors d'une navigation interne avec « Réduire les
+  animations » activé. Aucun effet visible constaté. Piste : intercepter le rejet de la promesse de
+  la transition (probablement `transition.ready`, à confirmer). Défaut issu de l'étape 13.
+  *Origine : contrôle visuel de la sous-étape 14.2.*
+
+- [ ] **Calendrier : la pastille de retard chevauche le numéro du jour à 1024 px**
+  `calendar.scss` (~l. 92-93, `top/right: 10px` hors mobile) : environ 1 px de chevauchement sur le
+  « 14 ». Non corrigé en 14.3, qui devait laisser le rendu bureau inchangé. Piste : rapprocher la
+  pastille du coin, comme en mobile (4 px). Défaut antérieur à l'étape 14.
+  *Origine : revue 14.3.*
+
+- [ ] **Titres de page absents et calendrier décalé en mobile**
+  Seuls les Paramètres ont un titre de page `h1` ; le dashboard et le calendrier n'en ont pas
+  (repère de navigation pour les lecteurs d'écran). En mobile, le calendrier commence 39 px plus bas
+  que les autres pages, à cause de l'en-tête du `MatCalendar`.
+  *Origine : validation visuelle 14.5.*
+
 ## Étape 17 — Retours d'usage
 
 - [ ] **Animation de validation au calendrier**
@@ -66,6 +152,16 @@ Une entrée traitée est cochée, avec la référence du commit.
   *Origine : plan étape 13, décision D3.*
 
 ## Étape 18 — Audit de simplification
+
+- [ ] **Avertissements Angular NG0956 au chargement des Paramètres**
+  4 avertissements en console (`track` par identité qui recrée le DOM d'une liste d'un élément) au
+  chargement de `/settings`. La liste en cause n'est pas identifiée ; aucun effet visible constaté.
+  *Origine : répétition à blanc de la revue visuelle, sous-étape 14.0.*
+
+- [ ] **`ActivityFeed` : composant vide et non utilisé**
+  `features/dashboard/components/activity-feed/` : classe vide, jamais référencée. À supprimer lors
+  de l'audit de simplification.
+  *Origine : plan étape 14, constat hors périmètre.*
 
 - [ ] **`CategorySidebar` : mutation directe du signal du service et erreur de `reorder()` ignorée**
   `moveCategoryUp/Down` font `categoryService.categories.set(...)` depuis le composant (signal

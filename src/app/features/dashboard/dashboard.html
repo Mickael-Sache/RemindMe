@@ -1,4 +1,13 @@
 <div class="dashboard-layout">
+  <!-- Section Sidebar (avant la grille : ordre de lecture ; à droite en bureau via CSS) -->
+  <app-category-sidebar
+    [categories]="categories()"
+    [activityCountByCategory]="activityCountByCategory()"
+    [hiddenCategoryIds]="hiddenCategoryIds()"
+    [shownEmptyCategoryIds]="shownEmptyCategoryIds()"
+    (filterToggled)="onFilterToggled($event)"
+  />
+
   <div class="dashboard-main">
     <!-- Section Remind banner -->
     @if (
@@ -31,23 +40,24 @@
       (markActivityDone)="markAsDone($event)"
     />
   </div>
-
-  <!-- Section Sidebar -->
-  <app-category-sidebar
-    [categories]="categories()"
-    [activityCountByCategory]="activityCountByCategory()"
-    [hiddenCategoryIds]="hiddenCategoryIds()"
-    [shownEmptyCategoryIds]="shownEmptyCategoryIds()"
-    (filterToggled)="onFilterToggled($event)"
-  />
 </div>
 
 <!-- Section FAB -->
 <div class="fab-container">
-  <button mat-mini-fab color="accent" (click)="openAddCategory()">
+  <button
+    mat-mini-fab
+    color="accent"
+    aria-label="Ajouter une catégorie"
+    (click)="openAddCategory()"
+  >
     <mat-icon>create_new_folder</mat-icon>
   </button>
-  <button mat-mini-fab color="primary" (click)="openAddActivity()">
+  <button
+    mat-mini-fab
+    color="primary"
+    aria-label="Ajouter une activité"
+    (click)="openAddActivity()"
+  >
     <mat-icon>add</mat-icon>
   </button>
 </div>

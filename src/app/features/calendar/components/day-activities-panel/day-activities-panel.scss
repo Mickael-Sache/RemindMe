@@ -1,6 +1,12 @@
+@use 'styles/breakpoints' as bp;
+
 .day-activities-panel {
   width: 320px;
   flex-shrink: 0;
+
+  @include bp.compact {
+    width: 100%;
+  }
 }
 
 .panel-section {

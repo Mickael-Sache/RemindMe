@@ -1,8 +1,9 @@
 import { Injector, runInInjectionContext, signal } from '@angular/core';
+import { MAT_DIALOG_DEFAULT_OPTIONS, MatDialogConfig } from '@angular/material/dialog';
 import { ViewTransitionsFeatureOptions } from '@angular/router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { MotionService } from '@core/services/motion.service';
-import { appConfig } from './app.config';
+import { appConfig, DIALOG_DEFAULT_OPTIONS } from './app.config';
 
 type Options = ViewTransitionsFeatureOptions;
 
@@ -66,5 +67,25 @@ describe('appConfig : view transitions', () => {
     const skipTransition = vi.fn();
     run({ skipTransition });
     expect(skipTransition).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('appConfig : options par défaut des modales', () => {
+  it('borne la largeur à l’écran', () => {
+    expect(DIALOG_DEFAULT_OPTIONS.maxWidth).toBe('calc(100vw - 2rem)');
+  });
+
+  it.each(['hasBackdrop', 'restoreFocus', 'autoFocus', 'role'] as const)(
+    'conserve le défaut Material de %s',
+    key => {
+      expect(DIALOG_DEFAULT_OPTIONS[key]).toEqual(new MatDialogConfig()[key]);
+    }
+  );
+
+  it('est fournie via MAT_DIALOG_DEFAULT_OPTIONS', () => {
+    expect(appConfig.providers).toContainEqual({
+      provide: MAT_DIALOG_DEFAULT_OPTIONS,
+      useValue: DIALOG_DEFAULT_OPTIONS,
+    });
   });
 });

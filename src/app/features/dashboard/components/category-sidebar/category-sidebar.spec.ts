@@ -188,6 +188,21 @@ describe('CategorySidebar', () => {
     });
   });
 
+  describe('classe du mode réorganisation', () => {
+    it('ajoute puis retire category-sidebar--reorder au fil de toggleDragMode()', async () => {
+      const aside = root().querySelector<HTMLElement>('aside.category-sidebar')!;
+      expect(aside.classList.contains('category-sidebar--reorder')).toBe(false);
+
+      component.toggleDragMode();
+      await fixture.whenStable();
+      expect(aside.classList.contains('category-sidebar--reorder')).toBe(true);
+
+      component.toggleDragMode();
+      await fixture.whenStable();
+      expect(aside.classList.contains('category-sidebar--reorder')).toBe(false);
+    });
+  });
+
   describe('onSwapAnimationEnd', () => {
     beforeEach(async () => {
       enterDragMode();

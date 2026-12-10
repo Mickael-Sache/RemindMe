@@ -1,6 +1,12 @@
+@use 'styles/breakpoints' as bp;
+
 .category-sidebar {
   width: 180px;
   flex-shrink: 0;
+
+  @include bp.compact {
+    width: 100%;
+  }
 }
 
 .sidebar-header {
@@ -78,4 +84,43 @@
   width: 100%;
   margin-top: 0.75rem;
   font-size: 0.8rem;
+}
+
+// Filtre au-dessus de la grille : chips en ligne, avec retour à la ligne.
+@include bp.compact {
+  .category-chips {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  // La réorganisation reste en colonne : l'animation d'échange est en translateY.
+  .category-sidebar--reorder .category-chips {
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+
+  .btn-reorder {
+    width: auto;
+  }
+}
+
+@include bp.mobile {
+  .chip-controls {
+    flex-direction: row;
+    gap: 0.5rem; // 40px + 8px : les zones tactiles de 48px ne se chevauchent pas
+
+    button {
+      --mat-icon-button-state-layer-size: 40px;
+      --mat-icon-button-icon-size: 20px;
+      width: 40px;
+      height: 40px;
+      line-height: 20px;
+
+      mat-icon {
+        font-size: 20px;
+        width: 20px;
+        height: 20px;
+      }
+    }
+  }
 }

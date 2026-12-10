@@ -1,6 +1,13 @@
+@use 'styles/breakpoints' as bp;
+
 :host {
   display: block;
   padding: 1.5rem;
+
+  // Le layout fournit déjà la marge ; le bas dégage la pile des deux FAB.
+  @include bp.mobile {
+    padding: 0 0 2rem;
+  }
 }
 
 /*--------------------*/
@@ -9,8 +16,14 @@
 
 .dashboard-layout {
   display: flex;
+  flex-direction: row-reverse; // le filtre précède la grille dans le DOM mais reste à droite
   gap: 1.5rem;
   align-items: flex-start;
+
+  @include bp.compact {
+    flex-direction: column;
+    align-items: stretch;
+  }
 }
 
 .dashboard-main {
@@ -41,4 +54,9 @@
   flex-direction: column;
   align-items: flex-end;
   gap: 0.75rem;
+
+  @include bp.mobile {
+    bottom: calc(#{bp.$bottom-nav-height} + 1rem);
+    right: 1rem;
+  }
 }

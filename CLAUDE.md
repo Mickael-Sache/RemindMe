@@ -3,7 +3,7 @@
 PWA de rappels d'activités récurrentes (chaque activité a un cycle en jours et une date
 de dernière réalisation). 100 % locale : pas de backend, données dans IndexedDB.
 
-Roadmap : `docs/roadmap.md` — étapes 1 à 13 terminées, **reste 14 à 18**.
+Roadmap : `docs/roadmap.md` — étapes 1 à 14 terminées, **reste 15 à 18**.
 
 ## Stack
 
@@ -98,7 +98,6 @@ Règles d'architecture :
 
 ## Points d'attention des étapes restantes
 
-- **14 Mobile** : adapter le dashboard, le calendrier et les paramètres à l'usage mobile.
 - **15 PWA** : enregistrer `provideServiceWorker` (commenté dans `app.config.ts`).
   Le SW est inactif sous `ng serve` — tester uniquement sur build prod.
   `ngsw-config.json` met en cache des requêtes HTTP, pas IndexedDB (Dexie est déjà local).
@@ -137,8 +136,8 @@ Règles :
     composants) : planner, validation, implementer, test-writer, reviewer (pipeline ci-dessus).
   - **Voie rapide** (retouche visuelle ou correction locale : styles ou template, 3 fichiers
     maximum, sans logique ni données) : angular-implementer directement, avec une consigne
-    courte, puis vérification visuelle humaine. Reviewer uniquement si du TypeScript a été
-    modifié. Ni planner ni test-writer.
+    courte, puis reviewer (revue visuelle bureau et mobile, voir `.claude/agents/reviewer.md`),
+    puis vérification visuelle humaine. Ni planner ni test-writer.
   - En cas de doute sur la voie, demande à l'humain avant de lancer un agent.
 - Le planner est lancé une fois par étape ou sous-étape. Les retouches du plan sont regroupées
   en une seule passe, en reprenant le planner existant plutôt qu'en lancer un nouveau.

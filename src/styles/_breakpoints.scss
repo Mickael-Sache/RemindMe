@@ -1,0 +1,15 @@
+$mobile-max: 767px; // = MainLayout (BreakpointObserver '(max-width: 767px)')
+$compact-max: 1023px; // sidebar de l'app visible mais panneaux latéraux des pages empilés
+$bottom-nav-height: 64px;
+
+@mixin mobile {
+  @media (max-width: $mobile-max) {
+    @content;
+  }
+}
+
+@mixin compact {
+  @media (max-width: $compact-max) {
+    @content;
+  }
+}

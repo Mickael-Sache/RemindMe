@@ -1,7 +1,7 @@
 # RemindMe — Roadmap (tâches restantes)
 
-> **Avancement** : étapes 1 à 13 terminées (dashboard, formulaires, CI/CD, calendrier, paramètres & profil, animations).
-> **Prochaine étape** : Étape 14 — Adaptation de l'interface pour utilisation d'autres appareils (mobile friendly).
+> **Avancement** : étapes 1 à 14 terminées (dashboard, formulaires, CI/CD, calendrier, paramètres & profil, animations, adaptation mobile).
+> **Prochaine étape** : Étape 15 — PWA complète.
 
 ---
 
@@ -49,11 +49,13 @@
 
 ## Étape 14 — Adaptation de l'interface pour utilisation d'autres appareils (mobile friendly)
 
-- [ ] 14.0 Outillage de revue visuelle : serveur MCP Playwright (`.mcp.json`, Chromium), jeu de données de démonstration (`docs/fixtures/demo-backup.json`, importé via la section Données), outils Playwright ajoutés au reviewer et section « Revue visuelle » dans `reviewer.md` (matrice de 12 captures : 3 pages × clair/sombre × bureau/mobile, plus l'arbre d'accessibilité) — la vérification visuelle humaine reste dans la définition de « terminé »
-- [ ] Adapter l'interface du dashboard pour l'utilisation mobile
-- [ ] Adapter l'interface du calendrier pour l'utilisation mobile
-- [ ] Adapter l'interface des paramètres utilisateurs pour l'utilisation mobile
-- [ ] Tests et validation
+- [x] 14.0 Outillage de revue visuelle : serveur MCP Playwright (`.mcp.json`, Chromium), jeu de données de démonstration (`docs/fixtures/demo-backup.json`, importé via la section Données), outils Playwright ajoutés au reviewer et section « Revue visuelle » dans `reviewer.md` (matrice de 12 captures : 3 pages × clair/sombre × bureau/mobile, plus l'arbre d'accessibilité) — la vérification visuelle humaine reste dans la définition de « terminé »
+- [x] Adapter l'interface du dashboard pour l'utilisation mobile
+- [x] Adapter l'interface du calendrier pour l'utilisation mobile
+- [x] Adapter l'interface des paramètres utilisateurs pour l'utilisation mobile
+- [x] Tests et validation
+
+> **Note** : livrée en sous-étapes 14.0 à 14.5. Breakpoints partagés (`src/styles/_breakpoints.scss` : mobile ≤ 767 px, compact ≤ 1023 px). Hors liste initiale : modales bornées à la largeur de l'écran, filtre de catégories placé avant la grille, `aria-label` des boutons flottants, bouton « Fait » à 40 px en mobile, outillage de revue visuelle (Playwright). Validée sur iPhone 14 Pro Max, avec et sans réduction des animations. Le plan est dans `docs/plans/etape-14-mobile.md`, les points reportés dans `docs/backlog.md`.
 
 ---
 

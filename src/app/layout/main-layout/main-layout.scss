@@ -1,7 +1,10 @@
+@use 'styles/breakpoints' as bp;
+
 .layout-wrapper {
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  height: 100vh; // repli pour les navigateurs sans dvh
+  height: 100dvh;
   background-color: var(--app-bg);
 }
 
@@ -16,7 +19,7 @@
   overflow-y: auto;
   padding: 1.5rem;
 
-  @media (max-width: 767px) {
+  @include bp.mobile {
     padding: 1rem;
     padding-bottom: 80px;
   }

@@ -1,0 +1,131 @@
+{
+  "format": "remindme-backup",
+  "version": 1,
+  "exportedAt": "2026-12-14T09:00:00.000Z",
+  "categories": [
+    { "id": 1, "name": "Maison", "icon": "home", "color": "#1E88E5", "order": 1 },
+    { "id": 2, "name": "Voiture", "icon": "directions_car", "color": "#E53935", "order": 2 },
+    { "id": 3, "name": "Santé", "icon": "medical_services", "color": "#43A047", "order": 3 },
+    { "id": 4, "name": "Animaux", "icon": "pets", "color": "#FB8C00", "order": 4 },
+    {
+      "id": 5,
+      "name": "Cuisine, courses et provisions",
+      "icon": "restaurant",
+      "color": "#8E24AA",
+      "order": 5
+    },
+    { "id": 6, "name": "Sport", "icon": "sports_soccer", "color": "#00897B", "order": 6 }
+  ],
+  "activities": [
+    {
+      "id": 1,
+      "categoryId": 1,
+      "title": "Nettoyer les filtres de la VMC",
+      "lastDoneAt": "2026-08-06",
+      "cycleInDays": 90
+    },
+    {
+      "id": 2,
+      "categoryId": 2,
+      "title": "Vérifier la pression des pneus",
+      "lastDoneAt": "2026-11-09",
+      "cycleInDays": 30
+    },
+    {
+      "id": 3,
+      "categoryId": 4,
+      "title": "Vermifuger le chat",
+      "lastDoneAt": "2026-09-13",
+      "cycleInDays": 90
+    },
+    {
+      "id": 4,
+      "categoryId": 1,
+      "title": "Changer les draps",
+      "lastDoneAt": "2026-11-30",
+      "cycleInDays": 14
+    },
+    {
+      "id": 5,
+      "categoryId": 3,
+      "title": "Renouveler l'ordonnance",
+      "lastDoneAt": "2026-11-14",
+      "cycleInDays": 30
+    },
+    {
+      "id": 6,
+      "categoryId": 1,
+      "title": "Arroser les plantes",
+      "description": "Salon, balcon et bureau. Laisser sécher le terreau des succulentes entre deux arrosages.",
+      "lastDoneAt": "2026-12-11",
+      "cycleInDays": 7
+    },
+    {
+      "id": 7,
+      "categoryId": 4,
+      "title": "Nettoyer l'aquarium",
+      "lastDoneAt": "2026-12-04",
+      "cycleInDays": 14
+    },
+    {
+      "id": 8,
+      "categoryId": 5,
+      "title": "Faire le plein de provisions",
+      "lastDoneAt": "2026-12-09",
+      "cycleInDays": 7
+    },
+    {
+      "id": 9,
+      "categoryId": 2,
+      "title": "Contrôle technique",
+      "lastDoneAt": "2025-01-13",
+      "cycleInDays": 730
+    },
+    {
+      "id": 10,
+      "categoryId": 3,
+      "title": "Rendez-vous chez le dentiste",
+      "lastDoneAt": "2026-10-15",
+      "cycleInDays": 180
+    },
+    {
+      "id": 11,
+      "categoryId": 1,
+      "title": "Détartrer la bouilloire",
+      "lastDoneAt": "2026-11-09",
+      "cycleInDays": 45
+    },
+    {
+      "id": 12,
+      "categoryId": 1,
+      "title": "Passer l'aspirateur",
+      "lastDoneAt": "2026-12-14",
+      "lastMarkedDoneAt": "2026-12-14",
+      "cycleInDays": 7
+    },
+    {
+      "id": 13,
+      "categoryId": 5,
+      "title": "Dégivrer le congélateur",
+      "lastDoneAt": "2026-07-07",
+      "cycleInDays": 180
+    },
+    {
+      "id": 14,
+      "categoryId": 2,
+      "title": "Laver la voiture",
+      "lastDoneAt": "2026-12-09",
+      "cycleInDays": 21
+    }
+  ],
+  "users": [
+    {
+      "id": 1,
+      "name": "Camille",
+      "avatar": "🌿",
+      "theme": "light",
+      "notificationsEnabled": false,
+      "reduceMotion": true
+    }
+  ]
+}

@@ -92,6 +92,15 @@ Une entrée traitée est cochée, avec la référence du commit.
   correction.
   *Origine : spec de la fixture, sous-étape 14.0.*
 
+- [ ] **Calendrier : libellés Material en anglais**
+  Les boutons du `MatCalendar` ont des noms accessibles en anglais (« Previous month »), alors que
+  l'interface est en français. Piste : fournir un `MatDatepickerIntl` traduit.
+  *Origine : répétition à blanc de la revue visuelle, sous-étape 14.0.*
+
+- [ ] **Badge de rappel : « En retard de (40 j) » mal formulé**
+  `reminder-badge.ts` (~l. 28) : les parenthèses coupent la phrase. Piste : « En retard de 40 j ».
+  *Origine : répétition à blanc de la revue visuelle, sous-étape 14.0.*
+
 ## Étape 17 — Retours d'usage
 
 - [ ] **Animation de validation au calendrier**
@@ -101,6 +110,11 @@ Une entrée traitée est cochée, avec la référence du commit.
   *Origine : plan étape 13, décision D3.*
 
 ## Étape 18 — Audit de simplification
+
+- [ ] **Avertissements Angular NG0956 au chargement des Paramètres**
+  4 avertissements en console (`track` par identité qui recrée le DOM d'une liste d'un élément) au
+  chargement de `/settings`. La liste en cause n'est pas identifiée ; aucun effet visible constaté.
+  *Origine : répétition à blanc de la revue visuelle, sous-étape 14.0.*
 
 - [ ] **`ActivityFeed` : composant vide et non utilisé**
   `features/dashboard/components/activity-feed/` : classe vide, jamais référencée. À supprimer lors

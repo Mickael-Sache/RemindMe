@@ -1,3 +1,5 @@
+@use 'styles/breakpoints' as bp;
+
 :host {
   display: block;
   padding: 1.5rem;
@@ -125,4 +127,32 @@
   margin-right: 6px;
   flex-shrink: 0;
   display: inline-block;
+}
+
+/*--------------------*/
+/* Responsive         */
+/*--------------------*/
+
+@include bp.compact {
+  .calendar-layout {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+@include bp.mobile {
+  :host {
+    padding: 0;
+  }
+
+  :host ::ng-deep .mat-calendar-table {
+    border-spacing: 2px;
+  }
+
+  :host
+    ::ng-deep
+    .mat-calendar-body-cell-container:has(> .mat-calendar-body-cell.calendar-day--overdue)::before {
+    top: 4px;
+    right: 4px;
+  }
 }

@@ -18,6 +18,15 @@ Une entrée traitée est cochée, avec la référence du commit.
 
 ## Étape 15 — PWA
 
+- [ ] **Bundle initial proche du seuil d'erreur du build**
+  972,97 kB au build prod après la 14.1 (944,17 avant), pour une erreur à 1 MB dans
+  `angular.json` : environ 27 kB de marge, alors que l'étape 15 enregistre le service worker. La
+  hausse vient du provider global `MAT_DIALOG_DEFAULT_OPTIONS`, qui fait entrer le module dialog
+  dans le bundle initial. À vérifier avant l'étape 15 : comparer la taille totale avant et après
+  dans les stats du build, puis réduire le bundle (voir la tâche de budget de l'étape 16) ou
+  ajuster le seuil.
+  *Origine : revue 14.1.*
+
 - [ ] **Marges de sécurité iOS non gérées (PWA installée)**
   `index.html` n'a pas `viewport-fit=cover` et la barre de navigation basse n'utilise pas
   `env(safe-area-inset-bottom)` : sur un iPhone, elle peut être gênée par la zone de l'indicateur
@@ -100,6 +109,12 @@ Une entrée traitée est cochée, avec la référence du commit.
 - [ ] **Badge de rappel : « En retard de (40 j) » mal formulé**
   `reminder-badge.ts` (~l. 28) : les parenthèses coupent la phrase. Piste : « En retard de 40 j ».
   *Origine : répétition à blanc de la revue visuelle, sous-étape 14.0.*
+
+- [ ] **Header : zone cliquable du champ « Rechercher » limitée à la saisie**
+  `header.html` (~l. 8) : le cadre `.search-bar` est un `div`, un clic sur l'icône ou les marges ne
+  donne pas le focus ; la cible mesurée fait 422 × 18 px en bureau. Piste : remplacer le `div` par
+  un `label` (en gardant `role="search"` sur un conteneur). Défaut antérieur à l'étape 14.
+  *Origine : essai du script de mesure de la revue visuelle, après la revue 14.1.*
 
 ## Étape 17 — Retours d'usage
 

@@ -1,7 +1,7 @@
 # RemindMe — Roadmap (tâches restantes)
 
 > **Avancement** : étapes 1 à 14 terminées (dashboard, formulaires, CI/CD, calendrier, paramètres & profil, animations, adaptation mobile).
-> **Prochaine étape** : Étape 15 — PWA complète.
+> **Prochaine étape** : Étape 15 — Mise en ligne & données de démo.
 
 ---
 
@@ -59,7 +59,37 @@
 
 ---
 
-## Étape 15 — PWA complète
+## Étape 15 — Mise en ligne & données de démo
+
+Objectif : une démo en ligne qu'un visiteur (recruteur) peut ouvrir et voir remplie en un clic, avant la PWA. Le site en HTTPS servira aussi à tester l'étape 16 (Service Worker, installation) sur un vrai téléphone.
+
+**15a — Déploiement GitHub Pages** (configuration, voie rapide)
+
+- [ ] Workflow GitHub Actions de déploiement sur GitHub Pages, déclenché sur `main` après lint, tests et build
+- [ ] Build avec `--base-href /RemindMe/` (le site est servi sous `/RemindMe/`)
+- [ ] Copier `index.html` en `404.html` dans le workflow (sinon un rafraîchissement sur `/RemindMe/calendar` renvoie une 404)
+- [ ] Activer GitHub Pages dans les paramètres du repo (source : GitHub Actions) et vérifier le site en HTTPS
+- [ ] Vérifier sur bureau et mobile : navigation, rafraîchissement d'une route, thèmes, import/export
+
+**15b — Données de démo** (touche aux données, voie normale)
+
+- [ ] Jeu de démo servi par l'application (copie de `docs/fixtures/demo-backup.json` dans `public/`, ou fichier dédié)
+- [ ] Dates relatives au jour du chargement : le jeu actuel est figé autour du 14/12/2026, toutes les activités apparaîtraient en retard quelques semaines plus tard. Garder un mélange à jour / bientôt dû / en retard
+- [ ] Bouton « Charger des données de démo » dans la section « Données » des Paramètres, réutilisant l'import validé existant
+- [ ] Confirmation via `ConfirmDialog` si des données existent déjà (le chargement les remplace)
+- [ ] La revue visuelle (`docs/fixtures/demo-backup.json` + `freeze-date.js`) reste inchangée et indépendante de cette démo
+- [ ] Tests : décalage des dates, chargement sur base vide et sur base existante
+
+**15c — Mise en avant**
+
+- [ ] Renseigner l'URL du site dans la section About du repo (« Website »)
+- [ ] Ajouter un lien « Démo en ligne » en tête des README FR et EN, avec une ligne d'explication (« Paramètres → Données → Charger des données de démo »)
+
+> **Note** : pas de mention « installable / hors ligne » sur le site tant que l'étape 16 n'est pas terminée. L'état vide du dashboard (étape 18) pourra proposer le chargement de la démo.
+
+---
+
+## Étape 16 — PWA complète
 
 - [ ] Configurer `ngsw-config.json` (cache assets, routes, Dexie)
 - [ ] Personnaliser `manifest.webmanifest` (nom, couleur thème, icônes)
@@ -73,7 +103,7 @@
 
 ---
 
-## Étape 16 — Tests unitaires & Qualité
+## Étape 17 — Tests unitaires & Qualité
 
 - [ ] Corriger toutes les erreurs ESLint restantes (`ng lint`)
 - [ ] Ajouter `src/test-setup.ts` dans `tsconfig.spec.json` (supprimer le warning)
@@ -90,7 +120,7 @@
 
 ---
 
-## Étape 17 — Améliorations suites retours d'utilisation
+## Étape 18 — Améliorations suites retours d'utilisation
 
 - [ ] Mettre à message sur le dashboard quand aucune activité n'a été créer avec rappel du bouton d'ajout d'une activité
 - [ ] Colorisation dans le calendrier par catégorie pour les activités affichés (rappel vis à vis du calendrier)
@@ -98,7 +128,7 @@
 
 ---
 
-## Étape 18 — Audit de simplification
+## Étape 19 — Audit de simplification
 
 - [ ] Audit de simplification du code une fois la roadmap terminée (réutilisation, code mort, lisibilité)
 - [ ] `ConfirmDialog` : remplacer la `Promise` manuelle de `openConfirmDialog` par `firstValueFrom(ref.afterClosed())` (remarque de revue 12a)

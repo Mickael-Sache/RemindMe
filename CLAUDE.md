@@ -3,7 +3,7 @@
 PWA de rappels d'activités récurrentes (chaque activité a un cycle en jours et une date
 de dernière réalisation). 100 % locale : pas de backend, données dans IndexedDB.
 
-Roadmap : `docs/roadmap.md` — étapes 1 à 14 terminées, **reste 15 à 18**.
+Roadmap : `docs/roadmap.md` — étapes 1 à 14 terminées, **reste 15 à 19**.
 
 ## Stack
 
@@ -100,15 +100,15 @@ Règles d'architecture :
 
 ## Points d'attention des étapes restantes
 
-- **15 PWA** : enregistrer `provideServiceWorker` (commenté dans `app.config.ts`).
+- **16 PWA** : enregistrer `provideServiceWorker` (commenté dans `app.config.ts`).
   Le SW est inactif sous `ng serve` — tester uniquement sur build prod.
   `ngsw-config.json` met en cache des requêtes HTTP, pas IndexedDB (Dexie est déjà local).
   Ne pas s'appuyer sur la Notification Triggers API (abandonnée).
-- **16 Qualité** : tests prioritaires sur `ActivityService`, `ReminderService`,
+- **17 Qualité** : tests prioritaires sur `ActivityService`, `ReminderService`,
   `StorageService` ; base Dexie (fake-indexeddb) supprimée/recréée entre chaque test.
-- **17 Retours d'usage** : message d'état vide sur le dashboard (rappel du bouton d'ajout),
+- **18 Retours d'usage** : message d'état vide sur le dashboard (rappel du bouton d'ajout),
   colorisation du calendrier par catégorie.
-- **18 Audit de simplification** : une fois la roadmap terminée ; ne pas simplifier avant.
+- **19 Audit de simplification** : une fois la roadmap terminée ; ne pas simplifier avant.
 
 ## Workflow multi-agents
 

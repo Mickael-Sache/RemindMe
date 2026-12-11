@@ -1,3 +1,5 @@
+@use 'styles/breakpoints' as bp;
+
 mat-card-title {
   display: flex;
   align-items: center;
@@ -21,8 +23,20 @@ mat-card-title {
     grid-template-columns: repeat(2, 1fr);
   }
 
-  @media (max-width: 767px) {
-    grid-template-columns: 1fr;
+  @include bp.compact {
+    &.grid--double {
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    }
+  }
+
+  // Cibler aussi les variantes : leur spécificité dépasse celle de .activity-grid seul.
+  @include bp.mobile {
+    &,
+    &.grid--single,
+    &.grid--double {
+      grid-template-columns: 1fr;
+      max-width: none;
+    }
   }
 }
 
@@ -37,6 +51,11 @@ mat-card-title {
   .category-card-title {
     font-weight: 500;
     font-size: 1rem;
+  }
+
+  // Écart titre → contenu (même valeur que .sidebar-header et DayActivitiesPanel)
+  mat-card-header {
+    padding-bottom: 0.75rem;
   }
 
   .category-title-wrapper {
@@ -57,15 +76,6 @@ mat-card-title {
     padding: 0 5px;
     background: var(--card-alternate-bg);
     color: var(--text-primary);
-  }
-
-  .edit-category-btn {
-    opacity: 0;
-    transition: opacity 0.2s ease;
-  }
-
-  &:hover .edit-category-btn {
-    opacity: 1;
   }
 
   ::ng-deep .mat-mdc-card-content {

@@ -13,6 +13,7 @@ import { ActivityDialog } from '@shared/components/activity-dialog/activity-dial
 import { DayActivitiesPanel } from './components/day-activities-panel/day-activities-panel';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { MatDialog } from '@angular/material/dialog';
+import { FORM_DIALOG_ANIMATION } from '@shared/animations/form-dialog-animation';
 
 @Component({
   selector: 'app-calendar',
@@ -155,7 +156,11 @@ export class Calendar implements OnInit {
   //#region Public methods
 
   openActivityDetails(activity: Activity): void {
-    this.dialog.open(ActivityDialog, { data: { activity }, width: '480px' });
+    this.dialog.open(ActivityDialog, {
+      data: { activity },
+      width: '480px',
+      ...FORM_DIALOG_ANIMATION,
+    });
   }
 
   dateClass: MatCalendarCellClassFunction<Date> = (cellDate, view) => {

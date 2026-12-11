@@ -76,3 +76,30 @@
   gap: 0.25rem;
   margin-left: auto;
 }
+
+// mat-icon-button centers a 24px icon with padding: center any avatar content with flexbox instead
+.avatar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.avatar-img {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+
+.avatar-emoji {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  // Emoji glyphs fill their box more than Material icons: 20px matches the 24px icons visually
+  font-size: 20px;
+  line-height: 1;
+}

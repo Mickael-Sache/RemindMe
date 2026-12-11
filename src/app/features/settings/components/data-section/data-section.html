@@ -1,0 +1,59 @@
+<mat-card
+  appearance="outlined"
+  role="region"
+  aria-labelledby="data-title"
+  [attr.aria-busy]="busy()"
+>
+  <mat-card-header>
+    <mat-card-title><h2 id="data-title">Données</h2></mat-card-title>
+  </mat-card-header>
+  <mat-card-content class="data-actions">
+    <p class="hint">
+      Vos données sont stockées uniquement sur cet appareil. Exportez-les régulièrement pour les
+      sauvegarder.
+    </p>
+
+    <div class="buttons">
+      <button matButton="outlined" type="button" [disabled]="busy()" (click)="onExport()">
+        <mat-icon>download</mat-icon>
+        Exporter
+      </button>
+
+      <button matButton="outlined" type="button" [disabled]="busy()" (click)="fileInput.click()">
+        <mat-icon>upload</mat-icon>
+        Importer
+      </button>
+      <input
+        #fileInput
+        type="file"
+        hidden
+        accept="application/json,.json"
+        aria-label="Choisir un fichier de sauvegarde JSON"
+        (change)="onImportFileSelected($event)"
+      />
+
+      <button
+        matButton="outlined"
+        type="button"
+        class="reset-btn"
+        [disabled]="busy()"
+        (click)="onReset()"
+      >
+        <mat-icon>restart_alt</mat-icon>
+        Réinitialiser
+      </button>
+    </div>
+
+    <div class="status">
+      @if (progressVisible()) {
+        <mat-progress-bar mode="indeterminate" [attr.aria-label]="progressMessage()" />
+      }
+      <!-- Live region kept in the DOM and outside the progress bar: announced once -->
+      <p class="status-text" aria-live="polite">
+        @if (progressVisible()) {
+          {{ progressMessage() }}
+        }
+      </p>
+    </div>
+  </mat-card-content>
+</mat-card>

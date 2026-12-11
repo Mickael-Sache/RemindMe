@@ -1,16 +1,19 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { remindmeDB } from '@core/db/app-db';
 import { Category } from '@core/models/category.model';
+import { ActivityService } from './activity.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class CategoryService {
+  private readonly activityService = inject(ActivityService);
+
   categories = signal<Category[]>([]);
 
   // CRUD - Read
   async loadAll(): Promise<void> {
-    const data = await remindmeDB.categories.orderBy('order').toArray();
+    const data = await remindmeDB.categories.toArray();
     this.categories.set(data.sort((a, b) => (a.order ?? 999) - (b.order ?? 999)));
   }
 
@@ -30,6 +33,28 @@ export class CategoryService {
   async delete(id: number): Promise<void> {
     await remindmeDB.categories.delete(id);
     this.categories.update(list => list.filter(c => c.id !== id));
+  }
+
+  async countActivities(id: number): Promise<number> {
+    return remindmeDB.activities.where('categoryId').equals(id).count();
+  }
+
+  // Delete category and its activities in a single transaction
+  async deleteWithActivities(id: number): Promise<number> {
+    const deletedCount = await remindmeDB.transaction(
+      'rw',
+      remindmeDB.categories,
+      remindmeDB.activities,
+      async () => {
+        const n = await remindmeDB.activities.where('categoryId').equals(id).delete();
+        await remindmeDB.categories.delete(id);
+        return n;
+      }
+    );
+
+    this.categories.update(list => list.filter(c => c.id !== id));
+    await this.activityService.loadAll();
+    return deletedCount;
   }
 
   // Update order for Activity

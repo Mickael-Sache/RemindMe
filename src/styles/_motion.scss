@@ -1,0 +1,246 @@
+:root {
+  --motion-duration-short: 150ms;
+  --motion-duration-medium: 250ms; // M3 medium1
+  --motion-duration-long: 400ms;
+  --motion-duration-emphasized: 500ms; // M3 long2, entrées marquées
+  --motion-easing-standard: cubic-bezier(0.2, 0, 0, 1); // M3 standard
+  --motion-easing-accelerate: cubic-bezier(0.3, 0, 1, 1); // M3 emphasized-accelerate (sorties)
+  --motion-easing-emphasized-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1); // M3 entrée
+  --motion-stagger-step: 60ms;
+  --motion-stagger-max: 8; // au-delà de la 8e card, plus de délai supplémentaire
+}
+
+@keyframes rm-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rm-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes rm-check-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0) rotate(-45deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes rm-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes rm-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes rm-avatar-in {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+
+@keyframes rm-theme-icon-in {
+  from {
+    opacity: 0;
+    transform: rotate(-180deg) scale(0.4);
+  }
+}
+
+@keyframes rm-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.98);
+  }
+}
+
+@keyframes rm-card-complete {
+  0% {
+    transform: none;
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--status-ok) 60%, transparent);
+  }
+  35% {
+    transform: scale(1.04);
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--status-ok) 35%, transparent);
+  }
+  100% {
+    transform: none;
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
+
+@keyframes rm-controls-expand {
+  from {
+    width: 0;
+    opacity: 0;
+  }
+}
+
+// Échange de catégories : les copies « -alt » ne diffèrent que par le nom, ce qui permet de
+// rejouer l'animation sur un même élément lors de clics successifs.
+@keyframes rm-swap-from-below {
+  from {
+    transform: translateY(calc(100% + var(--chip-row-gap, 0.4rem)));
+  }
+}
+
+@keyframes rm-swap-from-below-alt {
+  from {
+    transform: translateY(calc(100% + var(--chip-row-gap, 0.4rem)));
+  }
+}
+
+@keyframes rm-swap-from-above {
+  from {
+    transform: translateY(calc(-100% - var(--chip-row-gap, 0.4rem)));
+  }
+}
+
+@keyframes rm-swap-from-above-alt {
+  from {
+    transform: translateY(calc(-100% - var(--chip-row-gap, 0.4rem)));
+  }
+}
+
+// Toutes les règles d'animation ajoutées par l'application vivent dans ce bloc :
+// elles n'existent pas quand le système ou la préférence demande de réduire les animations.
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce-motion) {
+    // Transition de route : seul le contenu (.layout-content) est animé, le reste est figé.
+    .layout-content {
+      view-transition-name: rm-page;
+    }
+
+    &::view-transition-old(root),
+    &::view-transition-new(root) {
+      animation: none;
+    }
+
+    &::view-transition-group(rm-page) {
+      animation-duration: 0s; // pas de morphing
+    }
+
+    &::view-transition-old(rm-page) {
+      animation: rm-fade-out var(--motion-duration-short) var(--motion-easing-accelerate) both;
+    }
+
+    &::view-transition-new(rm-page) {
+      // démarre quand l'ancien contenu a disparu
+      animation: rm-page-in var(--motion-duration-long) var(--motion-easing-emphasized-decelerate)
+        var(--motion-duration-short) both;
+    }
+
+    // Modales de formulaire : montée + zoom (la sortie reste à la durée Material, 75 ms).
+    .mat-mdc-dialog-container:has(app-activity-dialog, app-category-dialog) {
+      .mat-mdc-dialog-surface {
+        transform: translateY(32px) scale(0.92);
+        transition-timing-function: var(--motion-easing-emphasized-decelerate);
+      }
+
+      // Plus spécifique que la règle précédente : indispensable pour l'état ouvert / fermeture.
+      &.mdc-dialog--open .mat-mdc-dialog-surface,
+      &.mdc-dialog--closing .mat-mdc-dialog-surface {
+        transform: none;
+      }
+    }
+
+    // Avatar du header : nœud recréé à chaque changement, l'animation démarre à l'insertion.
+    .rm-avatar-enter {
+      animation: rm-avatar-in var(--motion-duration-emphasized)
+        var(--motion-easing-emphasized-decelerate) both;
+    }
+
+    // Retardée : lors d'un reset, l'état « sans avatar » est remplacé avant d'être visible.
+    .avatar-placeholder.rm-avatar-enter {
+      animation-delay: var(--motion-duration-short);
+    }
+
+    // Icône de thème du header : nœud recréé à chaque bascule, l'animation démarre à l'insertion.
+    .rm-theme-icon-enter {
+      animation: rm-theme-icon-in var(--motion-duration-emphasized)
+        var(--motion-easing-emphasized-decelerate) both;
+    }
+
+    // Entrée échelonnée des cards de catégorie (plafonnée à --motion-stagger-max).
+    .rm-card-enter {
+      animation: rm-card-in var(--motion-duration-emphasized)
+        var(--motion-easing-emphasized-decelerate) both;
+      animation-delay: calc(
+        min(var(--stagger-index, 0), var(--motion-stagger-max)) * var(--motion-stagger-step)
+      );
+    }
+
+    // « Marquer comme fait » : halo + pulse de la card, coche qui « pop ».
+    .rm-card-complete {
+      animation: rm-card-complete var(--motion-duration-emphasized) var(--motion-easing-standard);
+    }
+
+    .rm-card-complete .btn-done mat-icon {
+      animation: rm-check-pop var(--motion-duration-long) var(--motion-easing-emphasized-decelerate);
+    }
+
+    .rm-state-fade {
+      transition: opacity, color, border-color, background-color;
+      transition-duration: var(--motion-duration-long);
+    }
+
+    // Mode « Réorganiser » : les contrôles ↑ / ↓ s'élargissent à l'entrée ; à la sortie ils
+    // disparaissent sans animation (retrait immédiat du DOM).
+    .rm-controls-enter {
+      overflow: hidden;
+      animation: rm-controls-expand var(--motion-duration-emphasized)
+        var(--motion-easing-emphasized-decelerate) both;
+    }
+
+    // Échange de deux catégories : glissement depuis l'ancienne place (translateY de ±100 % + gap).
+    .rm-swap-from-below,
+    .rm-swap-from-below-alt,
+    .rm-swap-from-above,
+    .rm-swap-from-above-alt {
+      position: relative;
+      animation-duration: var(--motion-duration-emphasized);
+      animation-timing-function: var(--motion-easing-emphasized-decelerate);
+    }
+
+    .rm-swap-from-below {
+      animation-name: rm-swap-from-below;
+      z-index: 1; // la ligne qui monte passe au-dessus de l'autre : la cliquée pour ↑, sa voisine pour ↓
+    }
+
+    .rm-swap-from-below-alt {
+      animation-name: rm-swap-from-below-alt;
+      z-index: 1;
+    }
+
+    .rm-swap-from-above {
+      animation-name: rm-swap-from-above;
+    }
+
+    .rm-swap-from-above-alt {
+      animation-name: rm-swap-from-above-alt;
+    }
+
+    // Fondu actif / estompé des chips de catégorie.
+    .category-chips .mat-mdc-chip {
+      transition: background-color, opacity;
+      transition-duration: var(--motion-duration-medium);
+    }
+  }
+}

@@ -35,8 +35,24 @@ environnement jsdom, setup `src/test-setup.ts`).
 - Les dates sont figées avec `vi.useFakeTimers(); vi.setSystemTime(new Date(...))`,
   puis `vi.useRealTimers()` dans `afterEach`.
 
+## Robustesse des tests
+- Jamais d'attente fixe (`setTimeout`, `sleep`) : mocke les services dont le `ngOnInit`
+  est asynchrone, ou attends explicitement la promesse.
+- Globaux mockés uniquement via `vi.stubGlobal` / `vi.spyOn` (restaurés en `afterEach`).
+- Code qui utilise `setTimeout` : faux timers et `vi.runOnlyPendingTimers()` avant la fin du test.
+- Un test affirme le résultat avant toute simulation ; une simulation (`animationend`, timers)
+  ne sert jamais à faire passer l'assertion principale.
+- Jamais d'élément ciblé par son index : utilise un libellé ou un attribut.
+- Pas de `afterEach` ni de mock inutiles (n'ajoute `remindmeDB.delete()` que dans les specs
+  qui utilisent Dexie).
+- Couvre les cas listés dans la section « tests » du plan, tous, dans l'ordre.
+- Tests indépendants du fuseau horaire : jamais `new Date().toISOString().split('T')[0]` pour
+  « aujourd'hui » (date UTC) ; utilise la date locale (année, mois, jour locaux) ou des dates
+  figées (`vi.setSystemTime`).
+
 ## Contraintes
 - Tu ne modifies QUE des fichiers `*.spec.ts`.
+- Formate les specs modifiées : `npx prettier --write <fichiers>` (fins de ligne LF).
 - Si un test révèle un bug dans le code applicatif, ne corrige pas le code :
   laisse le test en échec documenté (`// BUG: ...`) et signale-le.
 

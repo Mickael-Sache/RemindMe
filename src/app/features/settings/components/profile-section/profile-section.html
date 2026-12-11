@@ -1,0 +1,82 @@
+<mat-card appearance="outlined" aria-labelledby="profile-title" role="region">
+  <mat-card-header>
+    <mat-card-title><h2 id="profile-title">Profil</h2></mat-card-title>
+  </mat-card-header>
+  <mat-card-content>
+    <form [formGroup]="form" (ngSubmit)="save()" class="profile-form">
+      <div class="avatar-preview" aria-hidden="true">
+        @if (isImage(avatar())) {
+          <img class="avatar-img" [src]="avatar()" alt="" />
+        } @else if (avatar()) {
+          <span class="avatar-emoji">{{ avatar() }}</span>
+        } @else {
+          <mat-icon>account_circle</mat-icon>
+        }
+      </div>
+
+      <mat-form-field appearance="outline" class="name-field">
+        <mat-label>Nom</mat-label>
+        <input matInput formControlName="name" required />
+        @if (form.controls.name.hasError('required') || form.controls.name.hasError('whitespace')) {
+          <mat-error>Le nom est obligatoire.</mat-error>
+        } @else if (form.controls.name.hasError('maxlength')) {
+          <mat-error>{{ maxNameLength }} caractères maximum.</mat-error>
+        }
+      </mat-form-field>
+
+      <fieldset class="emoji-fieldset">
+        <legend>Avatar</legend>
+        <div class="emoji-grid">
+          @for (emoji of emojis; track emoji) {
+            <button
+              type="button"
+              class="emoji-btn"
+              [class.selected]="avatar() === emoji"
+              [attr.aria-label]="'Choisir l\'avatar ' + emoji"
+              [attr.aria-pressed]="avatar() === emoji"
+              (click)="selectEmoji(emoji)"
+            >
+              {{ emoji }}
+            </button>
+          }
+        </div>
+
+        <div class="custom-emoji">
+          <mat-form-field appearance="outline">
+            <mat-label>Autre emoji</mat-label>
+            <input
+              matInput
+              [formControl]="customEmoji"
+              (keydown.enter)="$event.preventDefault(); onCustomEmojiInput()"
+              (blur)="onCustomEmojiInput()"
+            />
+          </mat-form-field>
+        </div>
+
+        <div class="image-actions">
+          <button type="button" matButton="outlined" (click)="fileInput.click()">
+            <mat-icon>image</mat-icon>
+            Importer une image
+          </button>
+          @if (isImage(avatar())) {
+            <button type="button" matButton (click)="removeImage()">Retirer l'image</button>
+          }
+          <input
+            #fileInput
+            type="file"
+            hidden
+            accept="image/png,image/jpeg,image/webp"
+            aria-label="Importer une image de profil"
+            (change)="onFileSelected($event)"
+          />
+        </div>
+      </fieldset>
+
+      <div class="actions">
+        <button matButton="filled" type="submit" [disabled]="form.invalid || saving()">
+          Enregistrer
+        </button>
+      </div>
+    </form>
+  </mat-card-content>
+</mat-card>

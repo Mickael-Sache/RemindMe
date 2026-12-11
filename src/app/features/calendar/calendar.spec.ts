@@ -220,6 +220,7 @@ describe('Calendar', () => {
     expect(dialogOpenSpy).toHaveBeenCalledWith(ActivityDialog, {
       data: { activity },
       width: '480px',
+      enterAnimationDuration: '250ms',
     });
   });
 

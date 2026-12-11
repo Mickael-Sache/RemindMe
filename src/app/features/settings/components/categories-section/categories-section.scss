@@ -1,0 +1,42 @@
+@use 'styles/breakpoints' as bp;
+@use 'styles/mixins' as mix;
+
+@include mix.card-title;
+
+.empty {
+  margin: 1rem 0;
+  color: var(--text-secondary);
+}
+
+// matListItemAvatar makes the badge host a 40px circle without centering its content,
+// and its default primary background hides icons of similar color (e.g. purple "Maison")
+.category-item app-category-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--app-bg);
+  border: 1px solid var(--border-color);
+}
+
+.actions {
+  display: inline-flex;
+  align-items: center;
+}
+
+// Écart dernière catégorie → bouton « Nouvelle catégorie » = 1rem, comme .hint → boutons (Données).
+// Padding et non marge : Material annule la marge basse du dernier enfant de mat-card-content
+// (.mat-mdc-card-content > :last-child, spécificité 0,3,0). Remplace le padding bas MDC (8px).
+mat-list {
+  padding-bottom: 1rem;
+}
+
+mat-card-actions {
+  padding: 0 1rem 1rem;
+}
+
+@include bp.mobile {
+  // Marges MDC autour des boutons (28px et 16px, spécificité 0,2,0) rendues au texte.
+  .category-item .actions {
+    margin: 0;
+  }
+}

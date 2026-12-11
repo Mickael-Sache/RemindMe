@@ -1,3 +1,5 @@
+@use 'styles/breakpoints' as bp;
+
 .activity-card {
   margin-bottom: 0.5rem;
   background: var(--card-alternate-bg);
@@ -18,11 +20,14 @@
 
 .activity-card-footer {
   display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
   align-items: center;
   justify-content: space-between;
   margin-top: 0.5rem;
 
   .btn-done {
+    margin-left: auto;
     color: var(--status-ok) !important;
     border-color: var(--status-ok) !important;
     border-radius: var(--card-radius) !important;
@@ -36,6 +41,10 @@
       width: 14px;
       height: 14px;
       margin-right: 4px;
+    }
+
+    @include bp.mobile {
+      height: 40px;
     }
   }
 

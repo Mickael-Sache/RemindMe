@@ -64,7 +64,10 @@ export class ActivityDialog {
             return yesterday;
           })(),
     ],
-    cycleInDays: [this.data.activity?.cycleInDays ?? 7, Validators.required],
+    cycleInDays: [
+      this.data.activity?.cycleInDays ?? 7,
+      [Validators.required, Validators.min(1), Validators.pattern(/^\d+$/)],
+    ],
   });
 
   async save() {

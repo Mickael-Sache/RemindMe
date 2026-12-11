@@ -1,11 +1,15 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
+import { UserService } from './user.service';
 
 export type Theme = 'light' | 'dark';
+
+const THEME_STORAGE_KEY = 'remindme-theme';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ThemeService {
+  private readonly userService = inject(UserService);
   readonly currentTheme = signal<Theme>('light');
 
   constructor() {
@@ -31,23 +35,27 @@ export class ThemeService {
     this.applyThemeClass(theme);
   }
 
-  // Toggle between theme
-  toggleTheme(): void {
-    const next: Theme = this.currentTheme() === 'light' ? 'dark' : 'light';
-    this.currentTheme.set(next);
-    this.applyThemeClass(next);
-
-    // Set into localStorage theme key
-    localStorage.setItem('remindme-theme', next);
-  }
-
-  // Setter from user's parameters
-  setTheme(theme: Theme): void {
+  // Apply a theme (class, signal, localStorage) without writing to the user profile
+  applyTheme(theme: Theme): void {
     this.currentTheme.set(theme);
     this.applyThemeClass(theme);
+    localStorage.setItem(THEME_STORAGE_KEY, theme);
+  }
 
-    // Set into localStorage theme key
-    localStorage.setItem('remindme-theme', theme);
+  clearStoredTheme(): void {
+    localStorage.removeItem(THEME_STORAGE_KEY);
+  }
+
+  // Toggle between themes (visual change is immediate, profile persistence is awaited)
+  async toggleTheme(): Promise<void> {
+    await this.setTheme(this.currentTheme() === 'light' ? 'dark' : 'light');
+  }
+
+  // Apply the theme right away, then persist it into the user profile.
+  // A persistence error is propagated to the caller (the theme stays applied).
+  async setTheme(theme: Theme): Promise<void> {
+    this.applyTheme(theme);
+    await this.userService.updateUser({ theme });
   }
 
   // Set CSS style class

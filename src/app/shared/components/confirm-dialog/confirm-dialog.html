@@ -1,1 +1,15 @@
-<p>confirm-dialog works!</p>
+<h2 mat-dialog-title>{{ data.title }}</h2>
+<mat-dialog-content id="confirm-dialog-message">{{ data.message }}</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button matButton type="button" cdkFocusInitial (click)="cancel()">
+    {{ data.cancelLabel ?? 'Annuler' }}
+  </button>
+  <button
+    matButton="filled"
+    type="button"
+    [class.confirm--destructive]="data.destructive"
+    (click)="confirm()"
+  >
+    {{ data.confirmLabel ?? 'Confirmer' }}
+  </button>
+</mat-dialog-actions>

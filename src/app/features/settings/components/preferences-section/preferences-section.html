@@ -1,0 +1,33 @@
+<mat-card appearance="outlined" role="region" aria-labelledby="preferences-title">
+  <mat-card-header>
+    <mat-card-title><h2 id="preferences-title">Préférences</h2></mat-card-title>
+  </mat-card-header>
+  <mat-card-content class="preferences">
+    <mat-slide-toggle [checked]="isDark()" (change)="onThemeToggle($event)">
+      Thème sombre
+    </mat-slide-toggle>
+
+    <mat-slide-toggle
+      [checked]="notificationsOn()"
+      [disabled]="requesting()"
+      (change)="onNotificationsToggle($event)"
+    >
+      Notifications
+    </mat-slide-toggle>
+
+    <mat-slide-toggle
+      [checked]="reducedMotion()"
+      [disabled]="systemReducedMotion()"
+      disabledInteractive
+      [aria-describedby]="systemReducedMotion() ? 'reduce-motion-hint' : ''"
+      (change)="onReduceMotionToggle($event)"
+    >
+      Réduire les animations
+    </mat-slide-toggle>
+    @if (systemReducedMotion()) {
+      <p id="reduce-motion-hint" class="preference-hint">
+        Un réglage de votre système réduit déjà les animations. Il est prioritaire sur ce paramètre.
+      </p>
+    }
+  </mat-card-content>
+</mat-card>

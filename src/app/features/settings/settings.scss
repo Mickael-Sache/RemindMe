@@ -1,0 +1,27 @@
+@use 'styles/breakpoints' as bp;
+
+.settings-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+
+  h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    color: var(--text-primary);
+  }
+}
+
+@include bp.mobile {
+  .settings-page {
+    gap: 1rem;
+    padding: 0;
+
+    h1 {
+      font-size: 1.375rem;
+    }
+  }
+}
